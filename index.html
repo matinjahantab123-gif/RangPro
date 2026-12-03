@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RangPro | حسابداری رنگ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101713;color:#f1f5f2;font-family:Tahoma,Arial,sans-serif}
+header{background:#19251f;padding:22px;border-bottom:1px solid #304b3d}
+header h1{margin:0;color:#55df91;font-size:27px}
+header p{color:#aabbb0;font-size:12px}
+main{max-width:900px;margin:auto;padding:16px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+button{background:#23372c;color:white;border:1px solid #365343;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer}
+button.active,.primary{background:#22a866;color:white;border:0}
+.panel{display:none;background:#19251f;border:1px solid #304b3d;border-radius:15px;padding:17px;margin-bottom:15px}
+.panel.active{display:block}
+h2{font-size:18px;color:#62e49a}
+input,select{width:100%;padding:13px;margin:7px 0 14px;background:#101a14;border:1px solid #3c5949;border-radius:9px;color:white;font-size:15px}
+label{font-size:13px;color:#b9c9bf}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+td,th{padding:10px 5px;border-bottom:1px solid #304438;text-align:center}
+th{color:#65df99}
+.stat{background:#203329;border-radius:12px;padding:15px;margin:8px 0}
+.stat strong{font-size:23px;color:#5ee69b}
+.small{color:#aabbb0;font-size:12px}
+.total{font-size:21px;color:#61e69a;font-weight:bold}
+.item{border-bottom:1px solid #365343;padding:12px 0}
+@media print{
+body{background:white;color:black}
+header,nav,.no-print{display:none!important}
+.panel{display:none!important}
+#invoice{display:block!important;background:white;color:black;border:0}
+#invoice table td,#invoice table th{border-bottom:1px solid #aaa}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>RangPro</h1>
+<p>سیستم هوشمند حسابداری و فاکتور رنگ</p>
+</header>
+<main>
+<nav class="no-print">
+<button class="active" onclick="show('home',this)">خانه</button>
+<button onclick="show('order',this)">ثبت سفارش</button>
+<button onclick="show('colors',this)">مدیریت رنگ</button>
+<button onclick="show('invoice',this)">فاکتور</button>
+<button onclick="show('history',this)">سوابق</button>
+<button onclick="show('settings',this)">تنظیمات</button>
+</nav>
+
+<section id="home" class="panel active">
+<h2>داشبورد مدیریت</h2>
+<div class="stat">تعداد سفارش‌ها<br><strong id="count">۰</strong></div>
+<div class="stat">جمع کل سفارش‌ها<br><strong id="sum">۰</strong> تومان</div>
+<p class="small">به RangPro خوش آمدید.</p>
+</section>
+
+<section id="order" class="panel">
+<h2>ثبت سفارش جدید</h2>
+<label>نام مشتری</label>
+<input id="customer" placeholder="نام مشتری">
+<label>توضیحات سفارش</label>
+<input id="description" placeholder="مثلاً کابینت آشپزخانه">
+<h2>ثبت اندازه‌ها</h2>
+<label>انتخاب رنگ</label>
+<select id="colorSelect"></select>
+<label>طول به سانتی‌متر</label>
+<input id="length" type="number" placeholder="مثلاً 310">
+<label>عرض به سانتی‌متر</label>
+<input id="width" type="number" placeholder="مثلاً 97">
+<button class="primary" onclick="addMeasurement()">افزودن اندازه</button>
+<div id="measurements"></div>
+<p>متراژ کل: <strong id="area">۰</strong> مترمربع</p>
+<button class="primary" onclick="saveOrder()">ثبت و ذخیره سفارش</button>
+</section>
+
+<section id="colors" class="panel">
+<h2>مدیریت رنگ‌ها و قیمت‌ها</h2>
+<label>نام رنگ</label>
+<input id="newColor" placeholder="مثلاً سفید مات">
+<label>قیمت هر مترمربع (تومان)</label>
+<input id="newPrice" type="number" placeholder="مثلاً 200000">
+<button class="primary" onclick="addColor()">ثبت رنگ</button>
+<div id="colorList"></div>
+</section>
+
+<section id="invoice" class="panel">
+<h2>فاکتور فروش</h2>
+<div id="invoiceContent">هنوز فاکتوری انتخاب نشده است.</div>
+<div class="no-print">
+<button class="primary" onclick="window.print()">چاپ / ذخیره PDF</button>
+</div>
+</section>
+
+<section id="history" class="panel">
+<h2>سوابق سفارش‌ها</h2>
+<div id="historyList"></div>
+</section>
+
+<section id="settings" class="panel">
+<h2>تنظیمات</h2>
+<p class="small">نسخه اولیه RangPro</p>
+<button onclick="if(confirm('تمام اطلاعات پاک شوند؟')){localStorage.clear();location.reload()}">پاک کردن تمام اطلاعات</button>
+</section>
+</main>
+
+<script>
+let colors=JSON.parse(localStorage.colors||'[]');
+let orders=JSON.parse(localStorage.orders||'[]');
+let current=[];
+let selectedOrder=null;
+
+const money=n=>Math.round(n).toLocaleString('fa-IR');
+function show(id,btn){
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+if(id==='history')renderHistory();
+if(id==='colors')renderColors();
+if(id==='order')renderSelect();
+if(id==='home')dashboard();
+}
+function addColor(){
+let name=document.getElementById('newColor').value.trim();
+let price=Number(document.getElementById('newPrice').value);
+if(!name||price<=0)return alert('نام رنگ و قیمت معتبر وارد کنید');
+colors.push({name,price});
+localStorage.colors=JSON.stringify(colors);
+document.getElementById('newColor').value='';
+document.getElementById('newPrice').value='';
+renderColors();renderSelect();
+}
+function renderColors(){
+document.getElementById('colorList').innerHTML=colors.map((c,i)=>
+`<div class="item">${c.name} — ${money(c.price)} تومان <button onclick="editColor(${i})">ویرایش</button> <button onclick="deleteColor(${i})">حذف</button></div>`).join('');
+}
+function editColor(i){
+let p=prompt('قیمت جدید به تومان',colors[i].price);
+if(p!==null&&Number(p)>0){colors[i].price=Number(p);localStorage.colors=JSON.stringify(colors);renderColors()}
+}
+function deleteColor(i){
+if(confirm('این رنگ حذف شود؟')){colors.splice(i,1);localStorage.colors=JSON.stringify(colors);renderColors();renderSelect()}
+}
+function renderSelect(){
+document.getElementById('colorSelect').innerHTML=colors.map((c,i)=>`<option value="${i}">${c.name} — ${money(c.price)}</option>`).join('');
+}
+function addMeasurement(){
+let ci=Number(document.getElementById('colorSelect').value);
+let l=Number(document.getElementById('length').value);
+let w=Number(document.getElementById('width').value);
+if(!colors.length)return alert('اول یک رنگ تعریف کنید');
+if(l<=0||w<=0)return alert('طول و عرض معتبر وارد کنید');
+current.push({color:colors[ci].name,price:colors[ci].price,l,w,area:l*w/10000});
+document.getElementById('length').value='';
+document.getElementById('width').value='';
+renderMeasurements();
+}
+function renderMeasurements(){
+document.getElementById('measurements').innerHTML=current.map((m,i)=>
+`<div class="item">${m.color}: ${m.l} × ${m.w} سانتی‌متر = ${m.area.toFixed(4)} مترمربع <button onclick="removeMeasurement(${i})">حذف</button></div>`).join('');
+document.getElementById('area').textContent=money(current.reduce((s,m)=>s+m.area,0));
+}
+function removeMeasurement(i){current.splice(i,1);renderMeasurements()}
+function saveOrder(){
+let name=document.getElementById('customer').value.trim();
+if(!name||!current.length)return alert('نام مشتری و اندازه‌ها را وارد کنید');
+let grouped={};
+current.forEach(m=>{
+if(!grouped[m.color])grouped[m.color]={area:0,price:m.price};
+grouped[m.color].area+=m.area;
+});
+let total=Object.values(grouped).reduce((s,g)=>s+g.area*g.price,0);
+let order={id:Date.now(),name,description:document.getElementById('description').value,date:new Date().toLocaleDateString('fa-IR'),items:current,grouped,total};
+orders.unshift(order);
+localStorage.orders=JSON.stringify(orders);
+current=[];renderMeasurements();dashboard();
+openInvoice(order.id);
+}
+function openInvoice(id){
+selectedOrder=orders.find(o=>o.id===id);
+if(!selectedOrder)return;
+let o=selectedOrder;
+let rows=Object.entries(o.grouped).map(([name,g])=>
+`<tr><td>${name}</td><td>${g.area.toFixed(3)}</td><td>${money(g.price)}</td><td>${money(g.area*g.price)}</td></tr>`).join('');
+document.getElementById('invoiceContent').innerHTML=
+`<h2>RangPro | فاکتور فروش</h2>
+<p>شماره: ${o.id}</p><p>مشتری: ${o.name}</p>
+<p>تاریخ: ${o.date}</p><p>شرح: ${o.description||'---'}</p>
+<table><tr><th>رنگ</th><th>متراژ</th><th>قیمت هر متر</th><th>مبلغ</th></tr>${rows}</table>
+<p class="total">مبلغ کل: ${money(o.total)} تومان</p>`;
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.getElementById('invoice').classList.add('active');
+}
+function renderHistory(){
+document.getElementById('historyList').innerHTML=orders.map(o=>
+`<div class="item"><b>${o.name}</b><br>${o.date} — ${money(o.total)} تومان<br><button onclick="openInvoice(${o.id})">مشاهده فاکتور</button></div>`).join('')||'هنوز سفارشی ثبت نشده';
+}
+function dashboard(){
+document.getElementById('count').textContent=money(orders.length);
+document.getElementById('sum').textContent=money(orders.reduce((s,o)=>s+o.total,0));
+}
+renderColors();renderSelect();dashboard();
+</script>
+</body>
+</html>
