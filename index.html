@@ -7,15 +7,14 @@
 <title>RangPro | حسابداری رنگ</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101713;color:#f1f5f2;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:#101713;color:#f1f5f2;font-family:Tahoma,Arial}
 header{background:#19251f;padding:22px;border-bottom:1px solid #304b3d}
 header h1{margin:0;color:#55df91;font-size:27px}
 header p{color:#aabbb0;font-size:12px}
 main{max-width:900px;margin:auto;padding:16px}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
-button{background:#23372c;color:white;border:1px solid #365343;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer}
+button{background:#23372c;color:white;border:1px solid #365343;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;margin:3px}
 button.active,.primary{background:#22a866;color:white;border:0}
-button:disabled{opacity:.55;cursor:not-allowed}
 .panel{display:none;background:#19251f;border:1px solid #304b3d;border-radius:15px;padding:17px;margin-bottom:15px}
 .panel.active{display:block}
 h2{font-size:18px;color:#62e49a}
@@ -24,7 +23,6 @@ label{font-size:13px;color:#b9c9bf}
 table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
 td,th{padding:10px 5px;border-bottom:1px solid #304438;text-align:center}
 th{color:#65df99}
-td input{margin:0;padding:8px;min-width:65px;text-align:center}
 .stat{background:#203329;border-radius:12px;padding:15px;margin:8px 0}
 .stat strong{font-size:23px;color:#5ee69b}
 .small{color:#aabbb0;font-size:12px;line-height:1.8}
@@ -32,25 +30,25 @@ td input{margin:0;padding:8px;min-width:65px;text-align:center}
 .item{border-bottom:1px solid #365343;padding:12px 0}
 .uploadbox{border:1px dashed #5a9875;border-radius:12px;padding:16px;text-align:center;background:#14221a;margin:12px 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1}
 .status{padding:10px;border-radius:9px;background:#203329;color:#b9e8ca;margin:10px 0;font-size:13px}
 .warn{background:#382f1b;color:#f6dfa0}
 .preview{max-width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin-top:8px}
-@media(max-width:480px){nav{grid-template-columns:repeat(2,1fr)}main{padding:10px}.panel{padding:13px}table{font-size:11px}}
+@media(max-width:480px){nav{grid-template-columns:repeat(2,1fr)}main{padding:10px}}
 @media print{
 body{background:white;color:black}
 header,nav,.no-print{display:none!important}
 .panel{display:none!important}
 #invoice{display:block!important;background:white;color:black;border:0}
-#invoice table td,#invoice table th{border-bottom:1px solid #aaa}
 }
 </style>
 </head>
 <body>
+
 <header>
 <h1>RangPro</h1>
 <p>سیستم هوشمند حسابداری و فاکتور رنگ</p>
 </header>
+
 <main>
 <nav class="no-print">
 <button class="active" onclick="show('home',this)">خانه</button>
@@ -65,48 +63,72 @@ header,nav,.no-print{display:none!important}
 <h2>داشبورد مدیریت</h2>
 <div class="stat">تعداد سفارش‌ها<br><strong id="count">۰</strong></div>
 <div class="stat">جمع کل سفارش‌ها<br><strong id="sum">۰</strong> تومان</div>
-<p class="small">به RangPro خوش آمدید. برای ورود اندازه‌ها می‌توانی عکس برگه تایپ‌شده را بارگذاری کنی.</p>
+<p class="small">به RangPro خوش آمدید.</p>
 </section>
 
 <section id="order" class="panel">
 <h2>ثبت سفارش جدید</h2>
+
 <label>نام مشتری</label>
 <input id="customer" placeholder="نام مشتری">
+
 <label>توضیحات سفارش</label>
 <input id="description" placeholder="مثلاً کابینت آشپزخانه">
 
 <h2>خواندن اندازه‌ها از روی عکس</h2>
 <div class="uploadbox">
-<p>عکس برگه اندازه‌گیری تایپ‌شده را انتخاب کن</p>
-<input id="sheetImage" type="file" accept="image/*" capture="environment" onchange="previewSheet(event)">
+<p>عکس برگه را از گالری انتخاب کن</p>
+
+<!-- اصلاح شد: انتخاب عکس از گالری، بدون باز شدن مستقیم دوربین -->
+<input id="sheetImage" type="file" accept="image/*" onchange="previewSheet(event)">
+
 <img id="imagePreview" class="preview" hidden alt="پیش‌نمایش برگه">
+
 <button class="primary" id="ocrButton" onclick="readSheet()">تشخیص اندازه‌ها از عکس</button>
-<p class="small">بهتر است هر ردیف برگه شامل شماره، طول و عرض باشد؛ مثلاً: ۱ — ۳۱۰ — ۹۷. اعداد برحسب سانتی‌متر هستند.</p>
+
+<p class="small">
+بهتر است هر ردیف برگه شامل طول و عرض باشد.
+مثلاً: ۳۱۰ × ۹۷
+اعداد برحسب سانتی‌متر هستند.
+</p>
+
 <div id="ocrStatus" class="status" hidden></div>
 </div>
 
 <h2>بررسی و اصلاح اندازه‌ها</h2>
-<p class="small">اعداد استخراج‌شده قابل ویرایش‌اند. متراژ پس از هر تغییر خودکار محاسبه می‌شود.</p>
+
 <label>انتخاب رنگ</label>
 <select id="colorSelect"></select>
+
 <div id="measurements"></div>
+
 <button onclick="addBlankMeasurement()">افزودن ردیف دستی</button>
+
 <p>متراژ کل: <strong id="area">۰</strong> مترمربع</p>
+
 <button class="primary" onclick="saveOrder()">ثبت و ذخیره سفارش</button>
 </section>
 
 <section id="colors" class="panel">
 <h2>مدیریت رنگ‌ها و قیمت‌ها</h2>
-<label>نام رنگ</label><input id="newColor" placeholder="مثلاً سفید مات">
-<label>قیمت هر مترمربع (تومان)</label><input id="newPrice" type="number" placeholder="مثلاً 200000">
+
+<label>نام رنگ</label>
+<input id="newColor" placeholder="مثلاً سفید مات">
+
+<label>قیمت هر مترمربع (تومان)</label>
+<input id="newPrice" type="number" placeholder="مثلاً ۲۰۰۰۰۰">
+
 <button class="primary" onclick="addColor()">ثبت رنگ</button>
+
 <div id="colorList"></div>
 </section>
 
 <section id="invoice" class="panel">
 <h2>فاکتور فروش</h2>
 <div id="invoiceContent">هنوز فاکتوری انتخاب نشده است.</div>
-<div class="no-print"><button class="primary" onclick="window.print()">چاپ / ذخیره PDF</button></div>
+<div class="no-print">
+<button class="primary" onclick="window.print()">چاپ / ذخیره PDF</button>
+</div>
 </section>
 
 <section id="history" class="panel">
@@ -116,314 +138,416 @@ header,nav,.no-print{display:none!important}
 
 <section id="settings" class="panel">
 <h2>تنظیمات</h2>
-<p class="small">اطلاعات سفارش‌ها و رنگ‌ها روی همین مرورگر ذخیره می‌شوند. پاک‌کردن داده‌های مرورگر ممکن است آن‌ها را حذف کند؛ از اطلاعات مهم نسخه پشتیبان داشته باش.</p>
+<p class="small">
+اطلاعات سفارش‌ها و رنگ‌ها روی همین مرورگر ذخیره می‌شوند.
+از اطلاعات مهم خود نسخه پشتیبان تهیه کن.
+</p>
 <button onclick="exportBackup()">دریافت نسخه پشتیبان</button>
 <button onclick="if(confirm('تمام اطلاعات پاک شوند؟')){localStorage.clear();location.reload()}">پاک کردن تمام اطلاعات</button>
 </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
 let colors=JSON.parse(localStorage.colors||'[]');
 let orders=JSON.parse(localStorage.orders||'[]');
 let current=[];
-let selectedOrder=null;
 let editingOrderId=null;
 let ocrWorker=null;
 
 const money=n=>Math.round(n||0).toLocaleString('fa-IR');
-const digits=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:4});
 
-function show(id,btn){
- document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- if(btn)btn.classList.add('active');
- if(id==='history')renderHistory();
- if(id==='colors')renderColors();
- if(id==='order')renderSelect();
- if(id==='home')dashboard();
-}
-
-function addColor(){
- let name=document.getElementById('newColor').value.trim(),price=Number(document.getElementById('newPrice').value);
- if(!name||price<=0)return alert('نام رنگ و قیمت معتبر وارد کنید');
- colors.push({name,price});
- localStorage.colors=JSON.stringify(colors);
- document.getElementById('newColor').value='';
- document.getElementById('newPrice').value='';
- renderColors();renderSelect();
-}
-
-function renderColors(){
- document.getElementById('colorList').innerHTML=colors.map((c,i)=>
- `<div class="item">${escapeHtml(c.name)} — ${money(c.price)} تومان <button onclick="editColor(${i})">ویرایش</button> <button onclick="deleteColor(${i})">حذف</button></div>`).join('');
-}
-
-function editColor(i){
- let p=prompt('قیمت جدید به تومان',colors[i].price);
- if(p!==null&&Number(p)>0){
- colors[i].price=Number(p);
- localStorage.colors=JSON.stringify(colors);
- renderColors();renderSelect();
- }
-}
-
-function deleteColor(i){
- if(confirm('این رنگ حذف شود؟')){
- colors.splice(i,1);
- localStorage.colors=JSON.stringify(colors);
- renderColors();renderSelect();
- }
-}
-
-function renderSelect(){
- document.getElementById('colorSelect').innerHTML=colors.map((c,i)=>
- `<option value="${i}">${escapeHtml(c.name)} — ${money(c.price)}</option>`).join('');
+function digits(s){
+return String(s)
+.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 }
 
 function escapeHtml(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function show(id,btn){
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+if(btn)btn.classList.add('active');
+
+if(id==='history')renderHistory();
+if(id==='colors')renderColors();
+if(id==='order')renderSelect();
+if(id==='home')dashboard();
+}
+
+function addColor(){
+let name=document.getElementById('newColor').value.trim();
+let price=Number(document.getElementById('newPrice').value);
+
+if(!name||price<=0)return alert('نام رنگ و قیمت معتبر وارد کنید');
+
+colors.push({name,price});
+localStorage.colors=JSON.stringify(colors);
+
+document.getElementById('newColor').value='';
+document.getElementById('newPrice').value='';
+
+renderColors();
+renderSelect();
+}
+
+function renderColors(){
+document.getElementById('colorList').innerHTML=colors.map((c,i)=>
+`<div class="item">
+${escapeHtml(c.name)} — ${money(c.price)} تومان
+<button onclick="editColor(${i})">ویرایش</button>
+<button onclick="deleteColor(${i})">حذف</button>
+</div>`).join('');
+}
+
+function editColor(i){
+let p=prompt('قیمت جدید به تومان',colors[i].price);
+if(p!==null&&Number(p)>0){
+colors[i].price=Number(p);
+localStorage.colors=JSON.stringify(colors);
+renderColors();
+renderSelect();
+}
+}
+
+function deleteColor(i){
+if(confirm('این رنگ حذف شود؟')){
+colors.splice(i,1);
+localStorage.colors=JSON.stringify(colors);
+renderColors();
+renderSelect();
+}
+}
+
+function renderSelect(){
+document.getElementById('colorSelect').innerHTML=
+colors.map((c,i)=>
+`<option value="${i}">${escapeHtml(c.name)} — ${money(c.price)}</option>`
+).join('');
 }
 
 function previewSheet(e){
- const f=e.target.files[0],img=document.getElementById('imagePreview');
- if(!f)return;
- img.src=URL.createObjectURL(f);
- img.hidden=false;
- setStatus('عکس انتخاب شد. برای استخراج اندازه‌ها دکمه تشخیص را بزن.');
+const f=e.target.files[0];
+const img=document.getElementById('imagePreview');
+if(!f)return;
+
+img.src=URL.createObjectURL(f);
+img.hidden=false;
+
+setStatus('عکس انتخاب شد. برای استخراج اندازه‌ها دکمه تشخیص را بزن.');
 }
 
 function setStatus(msg,warn=false){
- const el=document.getElementById('ocrStatus');
- el.hidden=false;
- el.textContent=msg;
- el.className='status'+(warn?' warn':'');
+const el=document.getElementById('ocrStatus');
+el.hidden=false;
+el.textContent=msg;
+el.className='status'+(warn?' warn':'');
 }
 
 async function readSheet(){
- const file=document.getElementById('sheetImage').files[0];
- if(!file)return alert('اول عکس برگه را انتخاب کن');
- if(!window.Tesseract)return setStatus('کتابخانه تشخیص متن بارگذاری نشد. اینترنت را بررسی و صفحه را تازه‌سازی کن.',true);
+const file=document.getElementById('sheetImage').files[0];
 
- const btn=document.getElementById('ocrButton');
- btn.disabled=true;
+if(!file)return alert('اول عکس برگه را از گالری انتخاب کن');
 
- try{
-  setStatus('در حال آماده‌سازی تشخیص متن…');
-  if(!ocrWorker)ocrWorker=await Tesseract.createWorker('eng');
-  await ocrWorker.setParameters({
-   tessedit_char_whitelist:'0123456789۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩xX×-*|'
-  });
-  setStatus('در حال خواندن عکس؛ ممکن است کمی طول بکشد…');
-  const result=await ocrWorker.recognize(file);
-  const rows=parseMeasurementText(result.data.text);
+if(!window.Tesseract){
+return setStatus('کتابخانه تشخیص متن بارگذاری نشد. اینترنت را بررسی کن.',true);
+}
 
-  if(!rows.length){
-   setStatus('اندازه‌ای پیدا نشد. عکس واضح‌تر بگیر یا متن برگه را با قالب «شماره، طول، عرض» مرتب کن.',true);
-   return;
-  }
+const btn=document.getElementById('ocrButton');
+btn.disabled=true;
 
-  current=rows.map(r=>({color:'',price:0,l:r.l,w:r.w,area:r.l*r.w/10000}));
-  renderMeasurements();
-  setStatus(rows.length+' ردیف اندازه پیدا شد. لطفاً اعداد و رنگ را بررسی کن و در صورت نیاز اصلاح کن.');
+try{
+setStatus('در حال آماده‌سازی تشخیص متن...');
 
- }catch(err){
-  console.error(err);
-  setStatus('خواندن عکس ناموفق بود. اتصال اینترنت را بررسی کن و دوباره امتحان کن.',true);
- }finally{
-  btn.disabled=false;
- }
+if(!ocrWorker){
+ocrWorker=await Tesseract.createWorker('eng');
+}
+
+await ocrWorker.setParameters({
+tessedit_char_whitelist:'0123456789۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩xX×-*|'
+});
+
+setStatus('در حال خواندن عکس...');
+
+const result=await ocrWorker.recognize(file);
+const rows=parseMeasurementText(result.data.text);
+
+if(!rows.length){
+setStatus('اندازه‌ای پیدا نشد. عکس واضح‌تری انتخاب کن.',true);
+return;
+}
+
+current=rows.map(r=>({
+color:'',
+price:0,
+l:r.l,
+w:r.w,
+area:r.l*r.w/10000
+}));
+
+renderMeasurements();
+
+setStatus(rows.length+' ردیف اندازه پیدا شد. لطفاً اعداد را بررسی کن.');
+
+}catch(err){
+console.error(err);
+setStatus('خواندن عکس ناموفق بود. اینترنت را بررسی کن.',true);
+}finally{
+btn.disabled=false;
+}
 }
 
 function parseMeasurementText(raw){
- const lines=digits(raw).split(/\r?\n/),out=[];
- for(const line of lines){
-  const nums=(line.match(/\d+(?:[.,]\d+)?/g)||[])
-   .map(x=>Number(x.replace(',','.')))
-   .filter(x=>Number.isFinite(x)&&x>0);
+const lines=digits(raw).split(/\r?\n/);
+const out=[];
 
-  if(nums.length>=2){
-   let l,w;
-   if(nums.length>=3 && nums[0]<=100){
-    l=nums[nums.length-2];
-    w=nums[nums.length-1];
-   }else{
-    l=nums[0];
-    w=nums[1];
-   }
-   if(l>0&&w>0&&l<=20000&&w<=20000)out.push({l,w});
-  }
- }
- return out;
+for(const line of lines){
+const nums=(line.match(/\d+(?:[.,]\d+)?/g)||[])
+.map(x=>Number(x.replace(',','.')))
+.filter(x=>Number.isFinite(x)&&x>0);
+
+if(nums.length>=2){
+let l,w;
+
+if(nums.length>=3&&nums[0]<=100){
+l=nums[nums.length-2];
+w=nums[nums.length-1];
+}else{
+l=nums[0];
+w=nums[1];
+}
+
+if(l>0&&w>0&&l<=20000&&w<=20000){
+out.push({l,w});
+}
+}
+}
+return out;
 }
 
 function addBlankMeasurement(){
- current.push({color:'',price:0,l:0,w:0,area:0});
- renderMeasurements();
+current.push({color:'',price:0,l:0,w:0,area:0});
+renderMeasurements();
 }
 
 function updateMeasurement(i,key,value){
- current[i][key]=Number(digits(value))||0;
- current[i].area=Math.max(0,current[i].l)*Math.max(0,current[i].w)/10000;
- renderMeasurements();
+current[i][key]=Number(digits(value))||0;
+current[i].area=current[i].l*current[i].w/10000;
+renderMeasurements();
 }
 
 function renderMeasurements(){
- const ci=Number(document.getElementById('colorSelect').value);
- const c=colors[ci];
+document.getElementById('measurements').innerHTML=current.map((m,i)=>{
+let area=(Number(m.l)||0)*(Number(m.w)||0)/10000;
 
- document.getElementById('measurements').innerHTML=current.map((m,i)=>{
-  const area=(Number(m.l)||0)*(Number(m.w)||0)/10000;
-  return `<div class="item"><b>ردیف ${i+1}</b>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-  <label>طول (سانتی‌متر)<input type="number" value="${m.l||''}" onchange="updateMeasurement(${i},'l',this.value)"></label>
-  <label>عرض (سانتی‌متر)<input type="number" value="${m.w||''}" onchange="updateMeasurement(${i},'w',this.value)"></label>
-  </div>
-  <span>${fmt(area)} مترمربع</span>
-  <button onclick="removeMeasurement(${i})">حذف ردیف</button></div>`;
- }).join('');
+return `<div class="item">
+<b>ردیف ${i+1}</b>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<label>طول (سانتی‌متر)
+<input type="number" value="${m.l||''}" onchange="updateMeasurement(${i},'l',this.value)">
+</label>
+<label>عرض (سانتی‌متر)
+<input type="number" value="${m.w||''}" onchange="updateMeasurement(${i},'w',this.value)">
+</label>
+</div>
+<span>${fmt(area)} مترمربع</span>
+<button onclick="removeMeasurement(${i})">حذف ردیف</button>
+</div>`;
+}).join('');
 
- document.getElementById('area').textContent=fmt(
- current.reduce((s,m)=>s+(Number(m.l)||0)*(Number(m.w)||0)/10000,0)
- );
+document.getElementById('area').textContent=fmt(
+current.reduce((s,m)=>s+(Number(m.l)||0)*(Number(m.w)||0)/10000,0)
+);
 }
 
 function removeMeasurement(i){
- current.splice(i,1);
- renderMeasurements();
+current.splice(i,1);
+renderMeasurements();
 }
 
 function saveOrder(){
- const name=document.getElementById('customer').value.trim();
- const ci=Number(document.getElementById('colorSelect').value);
- const color=colors[ci];
+const name=document.getElementById('customer').value.trim();
+const ci=Number(document.getElementById('colorSelect').value);
+const color=colors[ci];
 
- if(!name)return alert('نام مشتری را وارد کن');
- if(!color)return alert('اول از قسمت مدیریت رنگ، یک رنگ و قیمت تعریف کن');
- if(!current.length||current.some(m=>!(m.l>0&&m.w>0)))
- return alert('اندازه‌های معتبر وارد یا اصلاح کن');
+if(!name)return alert('نام مشتری را وارد کن');
+if(!color)return alert('اول یک رنگ و قیمت تعریف کن');
+if(!current.length||current.some(m=>!(m.l>0&&m.w>0))){
+return alert('اندازه‌های معتبر وارد یا اصلاح کن');
+}
 
- current=current.map(m=>({...m,color:color.name,price:color.price,area:m.l*m.w/10000}));
+current=current.map(m=>({
+...m,
+color:color.name,
+price:color.price,
+area:m.l*m.w/10000
+}));
 
- const grouped={};
- current.forEach(m=>{
-  if(!grouped[m.color])grouped[m.color]={area:0,price:m.price};
-  grouped[m.color].area+=m.area;
- });
+const grouped={};
 
- const total=Object.values(grouped).reduce((s,g)=>s+g.area*g.price,0);
- let savedId;
+current.forEach(m=>{
+if(!grouped[m.color]){
+grouped[m.color]={area:0,price:m.price};
+}
+grouped[m.color].area+=m.area;
+});
 
- if(editingOrderId){
-  savedId=editingOrderId;
-  const idx=orders.findIndex(o=>o.id===editingOrderId);
-  if(idx>=0){
-   orders[idx]={...orders[idx],name,
-   description:document.getElementById('description').value,
-   date:orders[idx].date,items:current,grouped,total};
-  }
-  editingOrderId=null;
- }else{
-  savedId=Date.now();
-  orders.unshift({
-   id:savedId,
-   name,
-   description:document.getElementById('description').value,
-   date:new Date().toLocaleDateString('fa-IR'),
-   items:current,grouped,total
-  });
- }
+const total=Object.values(grouped).reduce(
+(s,g)=>s+g.area*g.price,0
+);
 
- localStorage.orders=JSON.stringify(orders);
- const saved=orders.find(o=>o.id===savedId)||orders[0];
+let savedId;
 
- current=[];
- document.getElementById('customer').value='';
- document.getElementById('description').value='';
- document.getElementById('sheetImage').value='';
- document.getElementById('imagePreview').hidden=true;
+if(editingOrderId){
+savedId=editingOrderId;
+const idx=orders.findIndex(o=>o.id===editingOrderId);
 
- renderMeasurements();
- dashboard();
- openInvoice(saved.id);
+if(idx>=0){
+orders[idx]={
+...orders[idx],
+name,
+description:document.getElementById('description').value,
+items:current,
+grouped,
+total
+};
+}
+editingOrderId=null;
+
+}else{
+savedId=Date.now();
+
+orders.unshift({
+id:savedId,
+name,
+description:document.getElementById('description').value,
+date:new Date().toLocaleDateString('fa-IR'),
+items:current,
+grouped,
+total
+});
+}
+
+localStorage.orders=JSON.stringify(orders);
+
+const saved=orders.find(o=>o.id===savedId);
+
+current=[];
+document.getElementById('customer').value='';
+document.getElementById('description').value='';
+document.getElementById('sheetImage').value='';
+document.getElementById('imagePreview').hidden=true;
+
+renderMeasurements();
+dashboard();
+openInvoice(saved.id);
 }
 
 function openInvoice(id){
- selectedOrder=orders.find(o=>o.id===id);
- if(!selectedOrder)return;
+const o=orders.find(o=>o.id===id);
+if(!o)return;
 
- const o=selectedOrder;
- const rows=Object.entries(o.grouped).map(([name,g])=>
- `<tr><td>${escapeHtml(name)}</td><td>${fmt(g.area)}</td><td>${money(g.price)}</td><td>${money(g.area*g.price)}</td></tr>`).join('');
+const rows=Object.entries(o.grouped).map(([name,g])=>
+`<tr>
+<td>${escapeHtml(name)}</td>
+<td>${fmt(g.area)}</td>
+<td>${money(g.price)}</td>
+<td>${money(g.area*g.price)}</td>
+</tr>`).join('');
 
- document.getElementById('invoiceContent').innerHTML=
- `<h2>RangPro | فاکتور فروش</h2>
- <p>شماره: ${o.id}</p>
- <p>مشتری: ${escapeHtml(o.name)}</p>
- <p>تاریخ: ${o.date}</p>
- <p>شرح: ${escapeHtml(o.description||'---')}</p>
- <table><tr><th>رنگ</th><th>متراژ</th><th>قیمت هر متر</th><th>مبلغ</th></tr>${rows}</table>
- <p class="total">مبلغ کل: ${money(o.total)} تومان</p>`;
+document.getElementById('invoiceContent').innerHTML=`
+<h2>RangPro | فاکتور فروش</h2>
+<p>شماره: ${o.id}</p>
+<p>مشتری: ${escapeHtml(o.name)}</p>
+<p>تاریخ: ${o.date}</p>
+<p>شرح: ${escapeHtml(o.description||'---')}</p>
+<table>
+<tr><th>رنگ</th><th>متراژ</th><th>قیمت هر متر</th><th>مبلغ</th></tr>
+${rows}
+</table>
+<p class="total">مبلغ کل: ${money(o.total)} تومان</p>
+`;
 
- document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
- document.getElementById('invoice').classList.add('active');
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.getElementById('invoice').classList.add('active');
 }
 
 function editOrder(id){
- const o=orders.find(x=>x.id===id);
- if(!o)return;
+const o=orders.find(x=>x.id===id);
+if(!o)return;
 
- editingOrderId=id;
- current=o.items.map(m=>({...m}));
- document.getElementById('customer').value=o.name;
- document.getElementById('description').value=o.description||'';
+editingOrderId=id;
+current=o.items.map(m=>({...m}));
 
- const ci=colors.findIndex(c=>c.name===(o.items[0]?.color||''));
- if(ci>=0)document.getElementById('colorSelect').value=ci;
+document.getElementById('customer').value=o.name;
+document.getElementById('description').value=o.description||'';
 
- renderMeasurements();
- show('order',document.querySelectorAll('nav button')[1]);
+const ci=colors.findIndex(c=>c.name===(o.items[0]?.color||''));
+if(ci>=0)document.getElementById('colorSelect').value=ci;
+
+renderMeasurements();
+show('order',document.querySelectorAll('nav button')[1]);
 }
 
 function deleteOrder(id){
- if(!confirm('این سفارش حذف شود؟'))return;
- orders=orders.filter(o=>o.id!==id);
- localStorage.orders=JSON.stringify(orders);
- renderHistory();dashboard();
+if(!confirm('این سفارش حذف شود؟'))return;
+
+orders=orders.filter(o=>o.id!==id);
+localStorage.orders=JSON.stringify(orders);
+
+renderHistory();
+dashboard();
 }
 
 function renderHistory(){
- document.getElementById('historyList').innerHTML=orders.map(o=>
- `<div class="item"><b>${escapeHtml(o.name)}</b><br>
- ${o.date} — ${money(o.total)} تومان<br>
- <div class="actions">
- <button onclick="openInvoice(${o.id})">مشاهده فاکتور</button>
- <button onclick="editOrder(${o.id})">ویرایش سفارش</button>
- <button onclick="deleteOrder(${o.id})">حذف</button>
- </div></div>`).join('')||'هنوز سفارشی ثبت نشده';
+document.getElementById('historyList').innerHTML=
+orders.map(o=>`
+<div class="item">
+<b>${escapeHtml(o.name)}</b><br>
+${o.date} — ${money(o.total)} تومان<br>
+<div class="actions">
+<button onclick="openInvoice(${o.id})">مشاهده فاکتور</button>
+<button onclick="editOrder(${o.id})">ویرایش سفارش</button>
+<button onclick="deleteOrder(${o.id})">حذف</button>
+</div>
+</div>`).join('')||'هنوز سفارشی ثبت نشده';
 }
 
 function dashboard(){
- document.getElementById('count').textContent=money(orders.length);
- document.getElementById('sum').textContent=money(orders.reduce((s,o)=>s+o.total,0));
+document.getElementById('count').textContent=money(orders.length);
+document.getElementById('sum').textContent=money(
+orders.reduce((s,o)=>s+o.total,0)
+);
 }
 
 function exportBackup(){
- const blob=new Blob([JSON.stringify({colors,orders},null,2)],{type:'application/json'});
- const a=document.createElement('a');
- a.href=URL.createObjectURL(blob);
- a.download='RangPro-backup.json';
- a.click();
- URL.revokeObjectURL(a.href);
+const blob=new Blob(
+[JSON.stringify({colors,orders},null,2)],
+{type:'application/json'}
+);
+
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='RangPro-backup.json';
+a.click();
+URL.revokeObjectURL(a.href);
 }
 
 renderColors();
 renderSelect();
 dashboard();
 renderMeasurements();
+
 </script>
 </body>
 </html>
-
