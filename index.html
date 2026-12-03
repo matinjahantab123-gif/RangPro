@@ -91,6 +91,8 @@ th{color:#8acbff;background:#172d47}
 #invoiceContent th{background:#e8f2fc}
 @media(min-width:700px){#home{padding:26px}#home .stat{display:inline-flex;flex-direction:column;justify-content:center;vertical-align:top;width:calc(50% - 14px);min-height:120px;margin:6px}}
 @media(max-width:600px){main{padding:0 10px 25px;margin:14px auto}header{padding:22px 18px}header h1{font-size:26px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}nav button{padding:12px 7px;font-size:13px}.panel{padding:15px;border-radius:14px}button{padding:10px 12px}td,th{padding:9px 4px;font-size:11px}}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.profile-grid .wide{grid-column:1/-1}
+@media(max-width:520px){.profile-grid{grid-template-columns:1fr}.profile-grid .wide{grid-column:auto}}
 @media print{body{background:white;color:black}#invoiceContent{border:0;border-radius:0}header,nav,.no-print{display:none!important}.panel{display:none!important}#invoice{display:block!important;background:white;color:black;border:0;box-shadow:none;padding:0}#invoiceContent{padding:0}}
 
 
@@ -314,15 +316,29 @@ th{color:#8acbff;background:#172d47}
 </section>
 
 <section id="settings" class="panel">
-<h2>تنظیمات</h2>
-<p class="small">
-اطلاعات سفارش‌ها و رنگ‌ها روی همین مرورگر ذخیره می‌شوند.
-از اطلاعات مهم خود نسخه پشتیبان تهیه کن.
-</p>
+<h2>اطلاعات کسب‌وکار و تنظیمات</h2>
+<p class="small">مشخصات زیر در فاکتورهای جدید نمایش داده می‌شوند. اطلاعات برنامه در حافظه همین دستگاه ذخیره می‌شود؛ برای انتقال به دستگاه دیگر، فایل پشتیبان بگیر.</p>
+<div class="profile-grid">
+<label>نام فروشگاه / کارگاه<input id="businessName" maxlength="80" placeholder="نام کسب‌وکار"></label>
+<label>شماره تماس<input id="businessPhone" inputmode="tel" maxlength="30" placeholder="شماره تماس"></label>
+<label class="wide">نشانی<input id="businessAddress" maxlength="180" placeholder="نشانی کسب‌وکار"></label>
+<label>نام صاحب حساب<input id="accountHolder" maxlength="80" placeholder="نام صاحب حساب"></label>
+<label>شماره کارت<input id="businessCard" inputmode="numeric" maxlength="32" placeholder="شماره کارت جهت درج در فاکتور"></label>
+</div>
+<div class="actions">
+<button class="primary" onclick="saveBusinessProfile()">ذخیره مشخصات فاکتور</button>
 <button onclick="exportBackup()">دریافت نسخه پشتیبان</button>
+</div>
+<h2>بازیابی اطلاعات</h2>
+<p class="small">فقط فایل پشتیبان JSON که از RangPro گرفته شده انتخاب کن. بازیابی، اطلاعات فعلی سفارش‌ها و رنگ‌ها را جایگزین می‌کند.</p>
+<input id="backupFile" type="file" accept=".json,application/json">
+<button onclick="importBackup()">بازیابی از فایل پشتیبان</button>
+<div id="backupStatus" class="status" hidden></div>
+<h2>امنیت و نسخه برنامه</h2>
+<p class="small">نسخه <span id="rpVersionLabel">1.1.0</span> · قفل برنامه برای جلوگیری از ورود اتفاقی است و جایگزین احراز هویت امن سروری نیست.</p>
 <button onclick="changeRangProPassword()">تغییر رمز ورود</button>
 <button onclick="lockRangPro()">قفل کردن برنامه</button>
-<button onclick="if(confirm('تمام اطلاعات پاک شوند؟')){localStorage.clear();location.reload()}">پاک کردن تمام اطلاعات</button>
+<button class="warn" onclick="if(confirm('تمام سفارش‌ها، رنگ‌ها و تنظیمات این مرورگر پاک شوند؟ ابتدا از اطلاعات نسخه پشتیبان بگیر.')){localStorage.clear();location.reload()}">پاک کردن تمام اطلاعات این دستگاه</button>
 </section>
 
 </main>
@@ -388,8 +404,11 @@ window.addEventListener('DOMContentLoaded',()=>{
   setTimeout(showRangProLogin,1800);
 });
 
-let colors=JSON.parse(localStorage.colors||'[]');
-let orders=JSON.parse(localStorage.orders||'[]');
+const RP_VERSION='1.1.0';
+function rpReadJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value===null?fallback:value;}catch(error){console.warn('RangPro: unreadable saved data',key,error);return fallback;}}
+let colors=rpReadJSON('colors',[]);
+let orders=rpReadJSON('orders',[]);
+let profile=rpReadJSON('rangpro_business_profile',{name:'',phone:'',address:'',card:'',accountHolder:''});
 let current=[];
 let editingOrderId=null;
 let ocrWorker=null;
@@ -753,6 +772,10 @@ document.getElementById('invoiceContent').innerHTML=`
 ${rows}
 </table>
 <p class="total">مبلغ کل: ${money(o.total)} تومان</p>
+${profile.name||profile.phone||profile.address?`<hr><p><b>${escapeHtml(profile.name||'')}</b></p><p>${escapeHtml(profile.phone||'')}</p><p>${escapeHtml(profile.address||'')}</p>`:''}
+${profile.card?`<p><b>شماره کارت:</b> ${escapeHtml(profile.card)}</p>`:''}
+${profile.accountHolder?`<p><b>به نام:</b> ${escapeHtml(profile.accountHolder)}</p>`:''}
+<p style="text-align:center;font-size:10px;color:#718096;margin-top:24px">تهیه‌شده با نرم‌افزار RangPro · نسخه ${RP_VERSION}</p>
 `;
 
 document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
@@ -823,21 +846,41 @@ recent.innerHTML=latest.length?latest.map(o=>`<div class="recent-row" onclick="o
 }
 }
 
+function saveBusinessProfile(){
+profile={name:document.getElementById('businessName').value.trim(),phone:document.getElementById('businessPhone').value.trim(),address:document.getElementById('businessAddress').value.trim(),accountHolder:document.getElementById('accountHolder').value.trim(),card:document.getElementById('businessCard').value.trim()};
+localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+alert('مشخصات کسب‌وکار ذخیره شد؛ در فاکتورهای بعدی نمایش داده می‌شود.');
+}
+function loadBusinessProfile(){
+const fields={businessName:'name',businessPhone:'phone',businessAddress:'address',accountHolder:'accountHolder',businessCard:'card'};
+Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=profile[key]||'';});
+const version=document.getElementById('rpVersionLabel');if(version)version.textContent=RP_VERSION;
+}
+function backupStatus(message,warn=false){const el=document.getElementById('backupStatus');if(!el)return;el.hidden=false;el.textContent=message;el.className='status'+(warn?' warn':'');}
 function exportBackup(){
-const blob=new Blob(
-[JSON.stringify({colors,orders},null,2)],
-{type:'application/json'}
-);
-
-const a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='RangPro-backup.json';
-a.click();
-URL.revokeObjectURL(a.href);
+const payload={app:'RangPro',schemaVersion:1,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,profile};
+const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+a.download='RangPro-backup-'+new Date().toISOString().slice(0,10)+'.json';
+document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function importBackup(){
+const input=document.getElementById('backupFile');const file=input.files&&input.files[0];
+if(!file)return backupStatus('ابتدا فایل پشتیبان را انتخاب کن.',true);
+if(file.size>10*1024*1024)return backupStatus('حجم فایل بیشتر از ۱۰ مگابایت است.',true);
+try{
+const data=JSON.parse(await file.text());
+if(data.app!=='RangPro'||!Array.isArray(data.colors)||!Array.isArray(data.orders))throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+if(!confirm('اطلاعات فعلی با اطلاعات این فایل جایگزین شوند؟ پیشنهاد می‌شود ابتدا از اطلاعات فعلی خروجی بگیری.'))return;
+colors=data.colors;orders=data.orders;profile=data.profile&&typeof data.profile==='object'?data.profile:{name:'',phone:'',address:'',card:'',accountHolder:''};
+localStorage.setItem('colors',JSON.stringify(colors));localStorage.setItem('orders',JSON.stringify(orders));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+loadBusinessProfile();renderColors();renderSelect();renderHistory();dashboard();backupStatus('بازیابی با موفقیت انجام شد.');
+}catch(error){backupStatus('فایل قابل بازیابی نیست: '+error.message,true);}
 }
 
 renderColors();
 renderSelect();
+loadBusinessProfile();
 dashboard();
 renderMeasurements();
 
