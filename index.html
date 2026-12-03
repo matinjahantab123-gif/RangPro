@@ -40,13 +40,58 @@ header,nav,.no-print{display:none!important}
 .panel{display:none!important}
 #invoice{display:block!important;background:white;color:black;border:0}
 }
+
+/* RangPro professional navy-blue interface */
+:root{color-scheme:dark;--bg:#081321;--surface:#101f33;--surface2:#142943;--line:#263d59;--blue:#398bff;--cyan:#62c5ff;--muted:#9bb0c9;--text:#edf5ff}
+body{background:radial-gradient(ellipse at 85% -15%,#183b65 0,transparent 42%),linear-gradient(145deg,#07111e,#0b192a 55%,#0b1725);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#102744,#123d68 58%,#15538a);padding:25px max(20px,calc((100% - 1040px)/2));border:0;border-bottom:1px solid #32618e;box-shadow:0 12px 35px #02091466}
+header:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff18;border-radius:50%;left:8%;top:-180px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
+header h1{position:relative;z-index:1;color:#fff;font-size:30px;letter-spacing:.3px}
+header p{position:relative;z-index:1;color:#c5ddf6;font-size:13px;margin:9px 0 0}
+main{max-width:1040px;margin:22px auto;padding:0 16px 35px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:9px;background:#0d1b2c;border:1px solid #233b57;border-radius:16px;box-shadow:0 8px 22px #02091455}
+button{background:#172b43;color:#dcecff;border:1px solid #304b6a;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;margin:0;transition:background .18s,border-color .18s,transform .18s}
+button:hover{background:#21446b;border-color:#4c91d5;transform:translateY(-1px)}
+button.active,.primary{background:linear-gradient(120deg,#2476dc,#269fe5);color:white;border:1px solid #58a9f5;box-shadow:0 5px 16px #1265b744}
+.panel{display:none;background:linear-gradient(145deg,#112239,#0e1c2e);border:1px solid #29415e;border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 14px 35px #02091455}
+.panel.active{display:block;animation:panelIn .22s ease-out}
+@keyframes panelIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+h2{font-size:18px;color:#75c5ff;margin:8px 0 17px}
+input,select{width:100%;padding:13px 14px;margin:8px 0 15px;background:#091727;border:1px solid #304967;border-radius:10px;color:#f1f7ff;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#4aa6f5;box-shadow:0 0 0 3px #2787df24}
+label{font-size:13px;color:#b9cce2}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0;overflow:hidden;border-radius:10px}
+td,th{padding:12px 8px;border-bottom:1px solid #263d59;text-align:center}
+th{color:#8acbff;background:#172d47}
+.stat{background:linear-gradient(135deg,#172e49,#13253b);border:1px solid #2d4d70;border-radius:14px;padding:18px;margin:8px 0;color:#b8cce3}
+.stat strong{display:inline-block;margin-top:8px;font-size:25px;color:#75c5ff}
+.small{color:#9db2ca;font-size:12px;line-height:2}
+.total{font-size:22px;color:#83d0ff;font-weight:bold}
+.item{border-bottom:1px solid #2a405b;padding:15px 0}
+.uploadbox{border:1px dashed #4b8fc9;border-radius:14px;padding:18px;text-align:center;background:#0d1e31;margin:14px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.status{padding:12px 14px;border-radius:10px;background:#123657;color:#c8e8ff;border:1px solid #245783;margin:10px 0;font-size:13px}
+.warn{background:#40351c;color:#ffe4a0;border-color:#7b642b}
+.preview{max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-top:10px;border:1px solid #35516f}
+#home .stat{min-height:104px}
+#home .stat strong{font-variant-numeric:tabular-nums}
+#measurements .item{background:#0d1c2d;border:1px solid #263e5a;border-radius:12px;padding:14px;margin:12px 0}
+#measurements .item input{margin-bottom:5px}
+#invoiceContent{background:#f8fbff;color:#152338;border-radius:12px;padding:22px}
+#invoiceContent h2,#invoiceContent .total{color:#145c9d}
+#invoiceContent td,#invoiceContent th{border-color:#d6e1ed;color:#172c43}
+#invoiceContent th{background:#e8f2fc}
+@media(min-width:700px){#home{padding:26px}#home .stat{display:inline-flex;flex-direction:column;justify-content:center;vertical-align:top;width:calc(50% - 14px);min-height:120px;margin:6px}}
+@media(max-width:600px){main{padding:0 10px 25px;margin:14px auto}header{padding:22px 18px}header h1{font-size:26px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}nav button{padding:12px 7px;font-size:13px}.panel{padding:15px;border-radius:14px}button{padding:10px 12px}td,th{padding:9px 4px;font-size:11px}}
+@media print{body{background:white;color:black}#invoiceContent{border:0;border-radius:0}header,nav,.no-print{display:none!important}.panel{display:none!important}#invoice{display:block!important;background:white;color:black;border:0;box-shadow:none;padding:0}#invoiceContent{padding:0}}
+
 </style>
 </head>
 <body>
 
 <header>
 <h1>RangPro</h1>
-<p>سیستم هوشمند حسابداری و فاکتور رنگ</p>
+<p>سامانه مدیریت سفارش، محاسبه متراژ و حسابداری رنگ</p>
 </header>
 
 <main>
@@ -63,7 +108,13 @@ header,nav,.no-print{display:none!important}
 <h2>داشبورد مدیریت</h2>
 <div class="stat">تعداد سفارش‌ها<br><strong id="count">۰</strong></div>
 <div class="stat">جمع کل سفارش‌ها<br><strong id="sum">۰</strong> تومان</div>
-<p class="small">به RangPro خوش آمدید.</p>
+<div class="stat">میانگین مبلغ هر سفارش<br><strong id="average">۰</strong> تومان</div>
+<div class="stat">فروش این ماه<br><strong id="monthSum">۰</strong> تومان</div>
+<p class="small">از این بخش می‌توانی وضعیت کلی سفارش‌ها و فروش را بررسی کنی. اطلاعات قبلی برنامه حفظ شده‌اند.</p>
+<div class="actions no-print">
+<button class="primary" onclick="show('order',document.querySelectorAll('nav button')[1])">＋ ثبت سفارش جدید</button>
+<button onclick="show('history',document.querySelectorAll('nav button')[4])">مشاهده سوابق</button>
+</div>
 </section>
 
 <section id="order" class="panel">
@@ -559,9 +610,18 @@ ${o.date} — ${money(o.total)} تومان<br>
 
 function dashboard(){
 document.getElementById('count').textContent=money(orders.length);
-document.getElementById('sum').textContent=money(
-orders.reduce((s,o)=>s+o.total,0)
-);
+const grandTotal=orders.reduce((s,o)=>s+Number(o.total||0),0);
+document.getElementById('sum').textContent=money(grandTotal);
+const avg=orders.length?grandTotal/orders.length:0;
+const avgEl=document.getElementById('average');
+if(avgEl)avgEl.textContent=money(avg);
+const now=new Date();
+const monthTotal=orders.reduce((sum,o)=>{
+const d=new Date(Number(o.id));
+return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()?sum+Number(o.total||0):sum;
+},0);
+const monthEl=document.getElementById('monthSum');
+if(monthEl)monthEl.textContent=money(monthTotal);
 }
 
 function exportBackup(){
