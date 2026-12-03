@@ -85,6 +85,59 @@ th{color:#8acbff;background:#172d47}
 @media(max-width:600px){main{padding:0 10px 25px;margin:14px auto}header{padding:22px 18px}header h1{font-size:26px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}nav button{padding:12px 7px;font-size:13px}.panel{padding:15px;border-radius:14px}button{padding:10px 12px}td,th{padding:9px 4px;font-size:11px}}
 @media print{body{background:white;color:black}#invoiceContent{border:0;border-radius:0}header,nav,.no-print{display:none!important}.panel{display:none!important}#invoice{display:block!important;background:white;color:black;border:0;box-shadow:none;padding:0}#invoiceContent{padding:0}}
 
+
+/* Premium dashboard home */
+#home{padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none}
+.home-hero{position:relative;overflow:hidden;min-height:220px;padding:27px 28px 22px;border:1px solid #32618e;border-radius:20px;background:linear-gradient(115deg,#102744 0%,#124779 58%,#1767a6 100%);box-shadow:0 16px 38px #02091455}
+.home-hero:before,.home-hero:after{content:"";position:absolute;border:1px solid #ffffff19;border-radius:50%;pointer-events:none}
+.home-hero:before{width:260px;height:260px;left:-65px;top:-150px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
+.home-hero:after{width:150px;height:150px;right:34%;bottom:-115px;box-shadow:0 0 0 22px #ffffff08}
+.hero-copy{position:relative;z-index:1;max-width:75%}
+.hero-kicker,.section-kicker{display:block;color:#8dcfff;font-size:10px;font-weight:800;letter-spacing:1.6px;direction:ltr;text-align:right}
+.home-hero h2{color:#fff;font-size:24px;margin:12px 0 8px}
+.home-hero p{color:#d1e7fa;font-size:13px;margin:0;line-height:1.9}
+.hero-date{margin-top:14px;color:#b9d8f3;font-size:12px}
+.hero-mark{position:absolute;left:34px;top:24px;width:104px;height:104px;border:1px solid #ffffff30;border-radius:28px;display:grid;place-items:center;transform:rotate(-9deg);background:#ffffff0b}
+.hero-mark span{font-size:30px;font-weight:900;color:#d9efff;letter-spacing:-2px;transform:rotate(9deg)}
+.hero-mark i,.hero-mark b{position:absolute;display:block;border:1px solid #ffffff35;border-radius:50%;width:132px;height:132px}
+.hero-mark b{width:158px;height:158px}
+.hero-actions{position:relative;z-index:2;display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.hero-actions button{padding:11px 16px}
+.hero-primary{background:#f1f8ff!important;color:#124779!important;border:1px solid #fff!important;box-shadow:0 5px 16px #061a2c55!important}
+.hero-secondary{background:#ffffff12!important;border:1px solid #ffffff55!important;color:#fff!important}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 2px 12px}
+.section-heading h2{font-size:17px;margin:5px 0 0;color:#eaf4ff}
+.section-kicker{font-size:9px;color:#77bff4}
+.live-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #245783;border-radius:20px;background:#102c47;color:#a9d8ff;font-size:10px;white-space:nowrap}
+.live-pill i{width:6px;height:6px;border-radius:50%;background:#48d6a0;box-shadow:0 0 10px #48d6a0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#home .stat{position:relative;min-width:0;min-height:140px;margin:0;padding:16px;border:1px solid #294766;border-radius:15px;background:linear-gradient(145deg,#142b45,#0e2035);box-shadow:0 8px 20px #02091430}
+#home .stat-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1d4770;color:#8fd0ff;font-size:19px;margin-bottom:12px}
+#home .stat-label{display:block;color:#a9bfd7;font-size:11px;line-height:1.8}
+#home .stat strong{display:block;max-width:100%;overflow-wrap:anywhere;margin-top:6px;font-size:clamp(17px,2.4vw,24px);color:#f0f7ff;font-variant-numeric:tabular-nums}
+#home .stat small{display:block;color:#7895b4;font-size:10px;margin-top:4px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-card{display:flex;align-items:center;gap:12px;text-align:right;padding:14px;background:linear-gradient(145deg,#132942,#102137);border:1px solid #29445f;border-radius:14px;min-width:0}
+.quick-card:hover{background:#183653;border-color:#4384bb}
+.quick-icon{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#1b4770;color:#9bd5ff;font-size:20px}
+.quick-card span:nth-child(2){display:flex;flex-direction:column;gap:5px;min-width:0}
+.quick-card b{font-size:12px;color:#e8f3ff}
+.quick-card small{font-size:10px;color:#91a9c4;font-weight:400}
+.quick-card em{margin-right:auto;color:#6faee2;font-style:normal;font-size:17px}
+.text-action{padding:7px 10px;background:transparent;border:0;color:#8fcaff;font-size:11px;box-shadow:none}
+.text-action:hover{background:#142c46;transform:none}
+.recent-list{padding:3px 14px;border:1px solid #29445f;border-radius:14px;background:#102137}
+.recent-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #263d59}
+.recent-row:last-child{border-bottom:0}
+.recent-avatar{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#1a4268;color:#9bd4ff;font-weight:800}
+.recent-info{min-width:0;flex:1}
+.recent-info b{display:block;color:#e6f2ff;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-info small{display:block;color:#8fa8c3;font-size:10px;margin-top:5px}
+.recent-amount{color:#8ed0ff;font-size:12px;font-weight:800;white-space:nowrap}
+.empty-state{padding:16px;text-align:center;color:#8fa8c3;font-size:12px}
+@media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-mark{left:18px;top:22px;width:75px;height:75px;border-radius:20px}.hero-mark span{font-size:23px}.hero-mark i{width:100px;height:100px}.hero-mark b{width:120px;height:120px}.hero-copy{max-width:82%}}
+@media(max-width:480px){#home .panel{padding:0}.home-hero{padding:22px 17px 18px;min-height:230px;border-radius:16px}.home-hero h2{font-size:20px;max-width:250px;line-height:1.7}.home-hero p{font-size:11px;max-width:250px}.hero-copy{max-width:100%}.hero-mark{opacity:.45;left:10px;top:10px}.hero-actions{margin-top:17px}.hero-actions button{font-size:11px;padding:10px 12px}.section-heading{margin-top:21px}.stats-grid{gap:8px}#home .stat{min-height:125px;padding:12px}#home .stat strong{font-size:19px}.quick-grid{gap:8px}.quick-card{gap:8px;padding:11px 9px}.quick-icon{width:32px;height:32px;flex-basis:32px}.quick-card b{font-size:11px}.quick-card small{font-size:9px}.recent-list{padding:2px 10px}.recent-amount{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -105,16 +158,35 @@ th{color:#8acbff;background:#172d47}
 </nav>
 
 <section id="home" class="panel active">
-<h2>داشبورد مدیریت</h2>
-<div class="stat">تعداد سفارش‌ها<br><strong id="count">۰</strong></div>
-<div class="stat">جمع کل سفارش‌ها<br><strong id="sum">۰</strong> تومان</div>
-<div class="stat">میانگین مبلغ هر سفارش<br><strong id="average">۰</strong> تومان</div>
-<div class="stat">فروش این ماه<br><strong id="monthSum">۰</strong> تومان</div>
-<p class="small">از این بخش می‌توانی وضعیت کلی سفارش‌ها و فروش را بررسی کنی. اطلاعات قبلی برنامه حفظ شده‌اند.</p>
-<div class="actions no-print">
-<button class="primary" onclick="show('order',document.querySelectorAll('nav button')[1])">＋ ثبت سفارش جدید</button>
-<button onclick="show('history',document.querySelectorAll('nav button')[4])">مشاهده سوابق</button>
+<div class="home-hero">
+<div class="hero-copy">
+<span class="hero-kicker">RANGPRO BUSINESS PANEL</span>
+<h2>مرکز مدیریت کسب‌وکار شما</h2>
+<p>سفارش‌ها، متراژها و فروش را یک‌جا و ساده مدیریت کن.</p>
+<div class="hero-date" id="homeDate">امروز</div>
 </div>
+<div class="hero-mark" aria-hidden="true"><span>RP</span><i></i><b></b></div>
+<div class="hero-actions no-print">
+<button class="hero-primary" onclick="show('order',document.querySelectorAll('nav button')[1])">＋ ثبت سفارش جدید</button>
+<button class="hero-secondary" onclick="show('history',document.querySelectorAll('nav button')[4])">مشاهده سوابق ←</button>
+</div>
+</div>
+<div class="section-heading"><div><span class="section-kicker">OVERVIEW</span><h2>خلاصه عملکرد</h2></div><span class="live-pill"><i></i> آمار به‌روز</span></div>
+<div class="stats-grid">
+<div class="stat stat-orders"><span class="stat-icon">▤</span><span class="stat-label">تعداد کل سفارش‌ها</span><strong id="count">۰</strong><small>سفارش ثبت‌شده</small></div>
+<div class="stat stat-sales"><span class="stat-icon">↗</span><span class="stat-label">مجموع فروش</span><strong id="sum">۰</strong><small>تومان</small></div>
+<div class="stat stat-average"><span class="stat-icon">◈</span><span class="stat-label">میانگین هر سفارش</span><strong id="average">۰</strong><small>تومان</small></div>
+<div class="stat stat-month"><span class="stat-icon">▦</span><span class="stat-label">فروش این ماه</span><strong id="monthSum">۰</strong><small>تومان</small></div>
+</div>
+<div class="section-heading quick-heading"><div><span class="section-kicker">QUICK ACCESS</span><h2>دسترسی سریع</h2></div></div>
+<div class="quick-grid">
+<button class="quick-card" onclick="show('order',document.querySelectorAll('nav button')[1])"><span class="quick-icon">＋</span><span><b>ثبت سفارش</b><small>ثبت اندازه و محاسبه مبلغ</small></span><em>←</em></button>
+<button class="quick-card" onclick="show('history',document.querySelectorAll('nav button')[4])"><span class="quick-icon">▤</span><span><b>سوابق سفارش‌ها</b><small>مشاهده و ویرایش سفارش‌ها</small></span><em>←</em></button>
+<button class="quick-card" onclick="show('colors',document.querySelectorAll('nav button')[2])"><span class="quick-icon">◉</span><span><b>مدیریت رنگ‌ها</b><small>تعریف رنگ و قیمت هر متر</small></span><em>←</em></button>
+<button class="quick-card" onclick="show('settings',document.querySelectorAll('nav button')[5])"><span class="quick-icon">⚙</span><span><b>پشتیبان‌گیری</b><small>تنظیمات و خروجی اطلاعات</small></span><em>←</em></button>
+</div>
+<div class="section-heading recent-heading"><div><span class="section-kicker">LATEST ACTIVITY</span><h2>آخرین سفارش‌ها</h2></div><button class="text-action" onclick="show('history',document.querySelectorAll('nav button')[4])">همه سفارش‌ها ←</button></div>
+<div id="homeRecent" class="recent-list"><p class="empty-state">هنوز سفارشی ثبت نشده است.</p></div>
 </section>
 
 <section id="order" class="panel">
@@ -633,6 +705,13 @@ return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()?sum+Nu
 },0);
 const monthEl=document.getElementById('monthSum');
 if(monthEl)monthEl.textContent=money(monthTotal);
+const dateEl=document.getElementById('homeDate');
+if(dateEl)dateEl.textContent='امروز، '+now.toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const recent=document.getElementById('homeRecent');
+if(recent){
+const latest=orders.slice().sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,5);
+recent.innerHTML=latest.length?latest.map(o=>`<div class="recent-row" onclick="openInvoice(${Number(o.id)})" role="button" tabindex="0"><span class="recent-avatar">${escapeHtml(String(o.name||'؟').trim().charAt(0)||'؟')}</span><span class="recent-info"><b>${escapeHtml(o.name||'بدون نام')}</b><small>${escapeHtml(o.date||'')} · مشاهده فاکتور</small></span><span class="recent-amount">${money(o.total)} تومان</span></div>`).join(''):'<p class="empty-state">هنوز سفارشی ثبت نشده است. اولین سفارش را ثبت کن.</p>';
+}
 }
 
 function exportBackup(){
