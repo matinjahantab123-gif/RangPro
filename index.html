@@ -95,6 +95,11 @@ header,nav,.no-print{display:none!important}
 <div id="ocrStatus" class="status" hidden></div>
 </div>
 
+<h2>اندازه‌های برگه آماده</h2>
+<p class="small">با زدن دکمه زیر، اندازه‌های برگه قبلی وارد می‌شوند. ردیف‌های چندتایی به تعداد نوشته‌شده تکرار می‌شوند. یک اندازه نامشخص خالی می‌ماند تا اشتباه محاسبه نشود.</p>
+<button class="primary" onclick="loadSavedMeasurements()">وارد کردن اندازه‌های برگه قبلی</button>
+<div id="presetStatus" class="status" hidden></div>
+
 <h2>بررسی و اصلاح اندازه‌ها</h2>
 
 <label>انتخاب رنگ</label>
@@ -331,6 +336,30 @@ const l=nums[nums.length-2],w=nums[nums.length-1];
 if(l>0&&w>0)out.push({l,w});
 }
 return out;
+}
+
+function loadSavedMeasurements(){
+if(current.length && !confirm('اندازه‌های فعلی پاک و با برگه قبلی جایگزین شوند؟'))return;
+const preset = [
+[1,310,56],[1,10,75],[3,82,50],[5,50,12],[1,177,20],[1,45,88],
+[3,48,40],[2,75,33],[1,50,30],[1,244,244],[1,244,306],[1,53,72],
+[null,190,103],[1,188,35],[1,55,56],[1,87,730],[1,294,40],[1,73,60],
+[1,220,75],[1,333,52],[1,198,27],
+[1,39,97],[1,76,55],[1,80,111],[1,49,112],[1,330,95],[1,10,222],
+[4,242,77],[10,25,48],[1,211,32],[1,58,280],[1,48,117],[1,43,30],
+[1,94,96],[1,80,93],[1,13,90],[1,79,11],[1,15,243],[1,82,31],
+[1,315,16],[1,86,100],[1,148,104]
+];
+current=[];
+preset.forEach(([qty,l,w])=>{
+if(qty===null){current.push({qty:1,l:0,w:0,area:0,needsCheck:true});return;}
+for(let n=0;n<qty;n++)current.push({qty:1,l,w,area:l*w/10000});
+});
+renderMeasurements();
+const s=document.getElementById('presetStatus');
+s.hidden=false;
+s.textContent='اندازه‌ها وارد شدند. ردیف ۱۳ ستون چپ (۱۹۰×۱۰۳) مقدار اول نامشخص دارد و به‌صورت خالی گذاشته شده؛ قبل از ذخیره آن را تکمیل کن.';
+s.className='status warn';
 }
 
 function addBlankMeasurement(){
