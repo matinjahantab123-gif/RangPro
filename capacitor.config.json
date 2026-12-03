@@ -1,0 +1,13 @@
+{
+  "appId": "com.rangpro.accounting",
+  "appName": "RangPro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
