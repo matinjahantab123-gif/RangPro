@@ -1,0 +1,21 @@
+{
+  "name": "RangPro | حسابداری رنگ",
+  "short_name": "RangPro",
+  "description": "مدیریت سفارش، محاسبه متراژ و فاکتور رنگ",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#081321",
+  "theme_color": "#102744",
+  "icons": [
+    {
+      "src": "./icons/rangpro.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
