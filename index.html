@@ -361,7 +361,7 @@ if(!rows.length){
 setStatus('عددها با اطمینان کافی پیدا نشدند. عکس واضح‌تر یا نزدیک‌تر بگیر و دوباره امتحان کن.',true);
 return;
 }
-current=rows.map(r=>({color:'',price:0,l:r.l,w:r.w,qty:r.qty||1,area:r.l*r.w*(r.qty||1)/10000}));
+current=rows.map(r=>({color:'',price:0,l:r.l,w:r.w,qty:r.qty,area:r.l*r.w*(Number(r.qty)||1)/10000}));
 renderMeasurements();
 setStatus(rows.length+' ردیف پیشنهادی پیدا شد. قبل از ذخیره، تک‌تک عددها را با برگه اصلی تطبیق بده؛ تشخیص عکس ممکن است خطا داشته باشد.',true);
 }catch(err){
@@ -374,20 +374,19 @@ function parseMeasurementText(data){
 const raw=typeof data==='string'?data:(data?.text||'');
 const lines=Array.isArray(data?.lines)?data.lines.map(x=>x.text):raw.split(/\r?\n/);
 const out=[];
-for(const line of lines){
-const normalized=digits(String(line))
-.replace(/[×xX*]/g,' ')
-.replace(/[|]/g,' ')
-.replace(/(?<=\d)[,٫](?=\d)/g,'.');
-const tokens=(normalized.match(/\d+(?:\.\d+)?/g)||[]);
-const nums=tokens.map(x=>Number(x)).filter(x=>Number.isFinite(x)&&x>0&&x<=20000);
-if(nums.length<2)continue;
-// Usually the row number is the first small number; dimensions are the last two values.
-const hasQty=(String(line).match(/[×xX*]/g)||[]).length>=2;
-const l=hasQty?nums[nums.length-3]:nums[nums.length-2];
-const w=hasQty?nums[nums.length-2]:nums[nums.length-1];
-const qty=hasQty?nums[nums.length-1]:'';
-if(l>0&&w>0&&(!hasQty||(qty>0&&qty<=500)))out.push({l,w,qty});
+for(const sourceLine of lines){
+const line=digits(String(sourceLine||''));
+const separators=(line.match(/[×xX*]/g)||[]).length;
+if(separators<1)continue;
+const normalized=line.replace(/(?<=\d)[,٫](?=\d)/g,'.');
+const nums=(normalized.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>Number.isFinite(n)&&n>0&&n<=20000);
+if(separators>=2&&nums.length>=3){
+const l=nums[nums.length-3],w=nums[nums.length-2],qty=nums[nums.length-1];
+if(l>0&&w>0&&Number.isInteger(qty)&&qty<=500)out.push({l,w,qty});
+}else if(separators===1&&nums.length>=2){
+const l=nums[nums.length-2],w=nums[nums.length-1];
+if(l>0&&w>0)out.push({l,w,qty:''});
+}
 }
 return out;
 }
@@ -421,15 +420,20 @@ current.push({color:'',price:0,l:0,w:0,qty:1,area:0});
 renderMeasurements();
 }
 
+function measurementQty(m){
+const q=String(m.qty??'').trim();
+return q===''?1:Number(digits(q));
+}
+
 function updateMeasurement(i,key,value){
-current[i][key]=Number(digits(value))||0;
-current[i].area=current[i].l*current[i].w*(current[i].qty||1)/10000;
+current[i][key]=key==='qty'&&String(value).trim()===''?'':Number(digits(value));
+current[i].area=(Number(current[i].l)||0)*(Number(current[i].w)||0)*measurementQty(current[i])/10000;
 renderMeasurements();
 }
 
 function renderMeasurements(){
 document.getElementById('measurements').innerHTML=current.map((m,i)=>{
-let area=(Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000;
+let area=(Number(m.l)||0)*(Number(m.w)||0)*measurementQty(m)/10000;
 
 return `<div class="item">
 <b>ردیف ${i+1}</b>
@@ -450,7 +454,7 @@ return `<div class="item">
 }).join('');
 
 document.getElementById('area').textContent=fmt(
-current.reduce((s,m)=>s+(Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000,0)
+current.reduce((s,m)=>s+(Number(m.l)||0)*(Number(m.w)||0)*measurementQty(m)/10000,0)
 );
 }
 
@@ -466,10 +470,17 @@ const color=colors[ci];
 
 if(!name)return alert('نام مشتری را وارد کن');
 if(!color)return alert('اول یک رنگ و قیمت تعریف کن');
-current=current.map(m=>({...m,qty:(Number(m.qty)>0?Number(m.qty):1)}));
-if(!current.length||current.some(m=>!(Number.isFinite(Number(m.l))&&Number(m.l)>0&&Number.isFinite(Number(m.w))&&Number(m.w)>0&&Number.isFinite(Number(m.qty))&&Number(m.qty)>0))){
-return alert('طول و عرض هر ردیف را وارد یا اصلاح کن. تعدادِ خالی به‌صورت پیش‌فرض ۱ حساب می‌شود.');
+if(!current.length)return alert('حداقل یک ردیف اندازه وارد کن.');
+const invalidIndex=current.findIndex(m=>{
+const l=Number(m.l),w=Number(m.w),q=measurementQty(m),rawQty=String(m.qty??'').trim();
+return !(Number.isFinite(l)&&l>0&&l<=20000&&Number.isFinite(w)&&w>0&&w<=20000&&Number.isFinite(q)&&Number.isInteger(q)&&q>0&&q<=500);
+});
+if(invalidIndex>=0){
+const m=current[invalidIndex],rawQty=String(m.qty??'').trim();
+const reason=!(Number(m.l)>0)?'طول':!(Number(m.w)>0)?'عرض':(rawQty!==''&&(!(Number(rawQty)>0)||!Number.isInteger(Number(rawQty))||Number(rawQty)>500))?'تعداد':'مقادیر';
+return alert('ردیف '+(invalidIndex+1)+' معتبر نیست؛ '+reason+' را بررسی کن. تعداد خالی به‌صورت پیش‌فرض ۱ حساب می‌شود.');
 }
+current=current.map(m=>({...m,qty:measurementQty(m)}));
 
 current=current.map(m=>({
 ...m,
