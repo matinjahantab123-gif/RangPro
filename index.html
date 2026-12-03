@@ -335,8 +335,8 @@ if(nums.length<2)continue;
 const hasQty=(String(line).match(/[×xX*]/g)||[]).length>=2;
 const l=hasQty?nums[nums.length-3]:nums[nums.length-2];
 const w=hasQty?nums[nums.length-2]:nums[nums.length-1];
-const qty=hasQty?nums[nums.length-1]:1;
-if(l>0&&w>0&&qty>0&&qty<=500)out.push({l,w,qty});
+const qty=hasQty?nums[nums.length-1]:'';
+if(l>0&&w>0&&(!hasQty||(qty>0&&qty<=500)))out.push({l,w,qty});
 }
 return out;
 }
@@ -390,7 +390,7 @@ return `<div class="item">
 <input type="number" value="${m.w||''}" onchange="updateMeasurement(${i},'w',this.value)">
 </label>
 <label>تعداد
-<input type="number" min="1" value="${m.qty||1}" onchange="updateMeasurement(${i},'qty',this.value)">
+<input type="number" min="1" value="${m.qty??''}" onchange="updateMeasurement(${i},'qty',this.value)">
 </label>
 </div>
 <span>${fmt(area)} مترمربع (با احتساب تعداد)</span>
