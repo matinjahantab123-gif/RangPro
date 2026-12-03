@@ -310,7 +310,7 @@ if(!rows.length){
 setStatus('عددها با اطمینان کافی پیدا نشدند. عکس واضح‌تر یا نزدیک‌تر بگیر و دوباره امتحان کن.',true);
 return;
 }
-current=rows.map(r=>({color:'',price:0,l:r.l,w:r.w,area:r.l*r.w/10000}));
+current=rows.map(r=>({color:'',price:0,l:r.l,w:r.w,qty:r.qty||1,area:r.l*r.w*(r.qty||1)/10000}));
 renderMeasurements();
 setStatus(rows.length+' ردیف پیشنهادی پیدا شد. قبل از ذخیره، تک‌تک عددها را با برگه اصلی تطبیق بده؛ تشخیص عکس ممکن است خطا داشته باشد.',true);
 }catch(err){
@@ -332,8 +332,11 @@ const tokens=(normalized.match(/\d+(?:\.\d+)?/g)||[]);
 const nums=tokens.map(x=>Number(x)).filter(x=>Number.isFinite(x)&&x>0&&x<=20000);
 if(nums.length<2)continue;
 // Usually the row number is the first small number; dimensions are the last two values.
-const l=nums[nums.length-2],w=nums[nums.length-1];
-if(l>0&&w>0)out.push({l,w});
+const hasQty=(String(line).match(/[×xX*]/g)||[]).length>=2;
+const l=hasQty?nums[nums.length-3]:nums[nums.length-2];
+const w=hasQty?nums[nums.length-2]:nums[nums.length-1];
+const qty=hasQty?nums[nums.length-1]:1;
+if(l>0&&w>0&&qty>0&&qty<=500)out.push({l,w,qty});
 }
 return out;
 }
@@ -353,7 +356,7 @@ const preset = [
 current=[];
 preset.forEach(([qty,l,w])=>{
 if(qty===null){current.push({qty:1,l:0,w:0,area:0,needsCheck:true});return;}
-for(let n=0;n<qty;n++)current.push({qty:1,l,w,area:l*w/10000});
+current.push({qty,l,w,area:l*w*qty/10000});
 });
 renderMeasurements();
 const s=document.getElementById('presetStatus');
@@ -363,19 +366,19 @@ s.className='status warn';
 }
 
 function addBlankMeasurement(){
-current.push({color:'',price:0,l:0,w:0,area:0});
+current.push({color:'',price:0,l:0,w:0,qty:1,area:0});
 renderMeasurements();
 }
 
 function updateMeasurement(i,key,value){
 current[i][key]=Number(digits(value))||0;
-current[i].area=current[i].l*current[i].w/10000;
+current[i].area=current[i].l*current[i].w*(current[i].qty||1)/10000;
 renderMeasurements();
 }
 
 function renderMeasurements(){
 document.getElementById('measurements').innerHTML=current.map((m,i)=>{
-let area=(Number(m.l)||0)*(Number(m.w)||0)/10000;
+let area=(Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000;
 
 return `<div class="item">
 <b>ردیف ${i+1}</b>
@@ -386,14 +389,17 @@ return `<div class="item">
 <label>عرض (سانتی‌متر)
 <input type="number" value="${m.w||''}" onchange="updateMeasurement(${i},'w',this.value)">
 </label>
+<label>تعداد
+<input type="number" min="1" value="${m.qty||1}" onchange="updateMeasurement(${i},'qty',this.value)">
+</label>
 </div>
-<span>${fmt(area)} مترمربع</span>
+<span>${fmt(area)} مترمربع (با احتساب تعداد)</span>
 <button onclick="removeMeasurement(${i})">حذف ردیف</button>
 </div>`;
 }).join('');
 
 document.getElementById('area').textContent=fmt(
-current.reduce((s,m)=>s+(Number(m.l)||0)*(Number(m.w)||0)/10000,0)
+current.reduce((s,m)=>s+(Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000,0)
 );
 }
 
@@ -409,7 +415,7 @@ const color=colors[ci];
 
 if(!name)return alert('نام مشتری را وارد کن');
 if(!color)return alert('اول یک رنگ و قیمت تعریف کن');
-if(!current.length||current.some(m=>!(m.l>0&&m.w>0))){
+if(!current.length||current.some(m=>!(m.l>0&&m.w>0&&(m.qty||1)>0))){
 return alert('اندازه‌های معتبر وارد یا اصلاح کن');
 }
 
@@ -417,7 +423,7 @@ current=current.map(m=>({
 ...m,
 color:color.name,
 price:color.price,
-area:m.l*m.w/10000
+area:m.l*m.w*(m.qty||1)/10000
 }));
 
 const grouped={};
