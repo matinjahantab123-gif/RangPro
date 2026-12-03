@@ -316,14 +316,14 @@ setStatus('خواندن عکس ناموفق بود. اتصال اینترنت و
 
 function parseMeasurementText(data){
 const raw=typeof data==='string'?data:(data?.text||'');
-const lines=Array.isArray(data?.lines)?data.lines.map(x=>x.text):raw.split(/\\r?\\n/);
+const lines=Array.isArray(data?.lines)?data.lines.map(x=>x.text):raw.split(/\r?\n/);
 const out=[];
 for(const line of lines){
 const normalized=digits(String(line))
 .replace(/[×xX*]/g,' ')
 .replace(/[|]/g,' ')
-.replace(/(?<=\\d)[,٫](?=\\d)/g,'.');
-const tokens=(normalized.match(/\\d+(?:\\.\\d+)?/g)||[]);
+.replace(/(?<=\d)[,٫](?=\d)/g,'.');
+const tokens=(normalized.match(/\d+(?:\.\d+)?/g)||[]);
 const nums=tokens.map(x=>Number(x)).filter(x=>Number.isFinite(x)&&x>0&&x<=20000);
 if(nums.length<2)continue;
 // Usually the row number is the first small number; dimensions are the last two values.
