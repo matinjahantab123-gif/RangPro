@@ -1,5 +1,11 @@
 # RangPro
 
+## Live demo
+
+Try the public demonstration build: https://matinjahantab123-gif.github.io/RangPro/demo.html
+
+The demo uses fictional sample records and a separate browser-storage namespace (`rangpro_demo_`). It is for evaluation only; demo entries are not real customer data and are not synced to the production app.
+
 **RangPro** is a Persian, right-to-left order and area-management application designed for paint and workshop businesses.
 
 ## Current features
