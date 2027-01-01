@@ -1007,6 +1007,23 @@ renderMeasurements();
 
 </script>
 <script>
+// Fallback: keep the welcome screen from remaining stuck if the main app script fails.
+window.addEventListener('DOMContentLoaded', () => {
+  window.setTimeout(() => {
+    const intro = document.getElementById('rpIntro');
+    const login = document.getElementById('rpLogin');
+    const password = document.getElementById('rpPassword');
+    if (intro && login && !document.getElementById('rpGate')?.hidden) {
+      intro.style.display = 'none';
+      login.style.display = 'block';
+      login.classList.add('show');
+      if (password) password.focus();
+    }
+  }, 2200);
+});
+</script>
+
+<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.error('RangPro offline setup:', err));
