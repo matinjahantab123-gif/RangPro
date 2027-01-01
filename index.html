@@ -232,6 +232,28 @@ th{color:#8acbff;background:#172d47}
  #invoiceContent{width:100%!important;max-width:none!important;margin:0!important;padding:5mm 4mm!important;border:2px solid #222!important;box-shadow:none!important;page-break-inside:avoid}
  #invoiceContent .paper-table tbody td{height:10.6mm}
 }
+
+/* RangPro color theme — preserve original paper geometry */
+#invoiceContent{background:#fff!important;border-color:#17365d!important;color:#172b4d!important}
+#invoiceContent .paper-head{background:#17365d!important;color:#fff!important;margin:-18px -16px 8px!important;padding:12px 10px 10px!important;border-bottom:4px solid #3b82b8}
+#invoiceContent .paper-head h2,#invoiceContent .paper-head p{color:#fff!important}
+#invoiceContent .paper-meta{background:#eef5fb!important;border-bottom:2px dotted #47789f!important;color:#17365d!important}
+#invoiceContent .paper-table{border-color:#17365d!important}
+#invoiceContent .paper-table th{background:#dcebf7!important;color:#123b60!important;border-color:#17365d!important}
+#invoiceContent .paper-table td{border-color:#6f91ad!important;color:#172b4d!important}
+#invoiceContent .paper-table tbody tr:nth-child(even) td{background:#f3f8fc!important}
+#invoiceContent .paper-table tbody tr:nth-child(odd) td{background:#fff!important}
+#invoiceContent .amount-grid span{border-left:1px dotted #6f91ad!important;color:#172b4d!important}
+#invoiceContent .paper-bottom{background:#e5f0f8!important;border-color:#17365d!important;color:#123b60!important}
+#invoiceContent .paper-bottom .grand{background:#c9e0f2!important;border-right-color:#47789f!important}
+#invoiceContent .paper-footer{color:#315b7d!important}
+@media print{
+ #invoiceContent .paper-head{margin:-5mm -4mm 8px!important;padding:12px 10px 10px!important}
+ #invoiceContent .paper-head h2,#invoiceContent .paper-head p{color:#fff!important}
+ #invoiceContent .paper-table th{background:#dcebf7!important}
+ #invoiceContent .paper-table tbody tr:nth-child(even) td{background:#f3f8fc!important}
+ #invoiceContent .paper-bottom{background:#e5f0f8!important}
+}
 </style>
 </head>
 <body>
