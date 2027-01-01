@@ -422,7 +422,6 @@ th{color:#8acbff;background:#172d47}
 <div class="profile-grid">
 <label>نام فروشگاه / کارگاه<input id="businessName" maxlength="80" placeholder="نام کسب‌وکار"></label>
 <label>شماره تماس<input id="businessPhone" inputmode="tel" maxlength="30" placeholder="شماره تماس"></label>
-<label class="wide">نشانی<input id="businessAddress" maxlength="180" placeholder="نشانی کسب‌وکار"></label>
 <label>نام صاحب حساب<input id="accountHolder" maxlength="80" placeholder="نام صاحب حساب"></label>
 <label>شماره کارت<input id="businessCard" inputmode="numeric" maxlength="32" placeholder="شماره کارت جهت درج در فاکتور"></label>
 </div>
@@ -935,23 +934,20 @@ const o=orders.find(o=>o.id===id);if(!o)return;
 const items=Array.isArray(o.items)?o.items:[];
 const totalArea=items.reduce((sum,m)=>sum+(Number(m.area)||((Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000)),0);
 const totalRial=Math.round((Number(o.total)||0)*10);
-const fa=v=>String(v??'').replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fa=v=>String(v??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const rows=Array.from({length:16},(_,i)=>{
  const n=fa(i+1);
- if(i>0)return '<tr><td>'+n+'</td><td class="desc"></td><td></td><td></td><td class="amount-cell"><div class="amount-grid"><span></span><span></span><span></span><span></span><span></span></div></td></tr>';
+ if(i>0)return '<tr><td>'+n+'</td><td class="desc"></td><td></td><td></td><td></td></tr>';
  const colorsText=[...new Set(items.map(m=>m.color||'').filter(Boolean))].join('، ')||'سفارش';
- const digits=fa(money(totalRial)).split('');
- const chunks=Array.from({length:5},(_,k)=>'<span>'+escapeHtml(digits[k]||'')+'</span>').join('');
- return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(colorsText)+'</td><td>'+fmt(totalArea)+'</td><td></td><td class="amount-cell"><div class="amount-grid">'+chunks+'</div></td></tr>';
+ return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(colorsText)+'</td><td>'+fmt(totalArea)+'</td><td></td><td class="amount-cell">'+fa(money(totalRial))+'</td></tr>';
 }).join('');
 const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
-const address=profile.address||'خوراسگان — نرسیده به باشگاه خوراسکان — روبروی ایران خودرو — کوی فروردین';
 document.getElementById('invoiceContent').innerHTML=
-'<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p>'+escapeHtml(address)+'</p><p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
-'<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تلفن: ................................</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span></div>'+
-'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:43%"><col style="width:14%"><col style="width:12%"><col style="width:25%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ کل</th><th>فی</th><th>مبلغ کل ریال</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-'<div class="paper-bottom"><span class="words">مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+money(totalRial)+' ریال</span></div><div class="paper-footer"></div>';
+'<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
+'<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span></div>'+
+'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:40%"><col style="width:14%"><col style="width:12%"><col style="width:28%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ کل</th><th>فی (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+'<div class="paper-bottom"><span class="words">مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+fa(money(totalRial))+' ریال</span></div><div class="paper-footer"></div>';
 document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
 document.getElementById('invoice').classList.add('active');
 }
@@ -1020,12 +1016,12 @@ recent.innerHTML=latest.length?latest.map(o=>`<div class="recent-row" onclick="o
 }
 
 function saveBusinessProfile(){
-profile={name:document.getElementById('businessName').value.trim(),phone:document.getElementById('businessPhone').value.trim(),address:document.getElementById('businessAddress').value.trim(),accountHolder:document.getElementById('accountHolder').value.trim(),card:document.getElementById('businessCard').value.trim()};
+profile={name:document.getElementById('businessName').value.trim(),phone:document.getElementById('businessPhone').value.trim(),accountHolder:document.getElementById('accountHolder').value.trim(),card:document.getElementById('businessCard').value.trim()};
 localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
 alert('مشخصات کسب‌وکار ذخیره شد؛ در فاکتورهای بعدی نمایش داده می‌شود.');
 }
 function loadBusinessProfile(){
-const fields={businessName:'name',businessPhone:'phone',businessAddress:'address',accountHolder:'accountHolder',businessCard:'card'};
+const fields={businessName:'name',businessPhone:'phone',accountHolder:'accountHolder',businessCard:'card'};
 Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=profile[key]||'';});
 const version=document.getElementById('rpVersionLabel');if(version)version.textContent=RP_VERSION;
 }
@@ -1084,3 +1080,5 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
 </html>
+
+<style>#invoiceContent .paper-table .amount-cell{font-weight:900;font-size:13px;direction:ltr;text-align:center;white-space:nowrap}#invoiceContent .paper-bottom .grand{white-space:nowrap}</style>
