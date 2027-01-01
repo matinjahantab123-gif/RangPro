@@ -488,11 +488,14 @@ th{color:#8acbff;background:#172d47}
 </div>
 <div class="actions"><button class="primary" onclick="saveCrmContact()">ذخیره اطلاعات مشتری</button></div>
 <h2>ساخت پیام اختصاصی</h2>
-<label>انتخاب مشتری<select id="crmMessageCustomer" onchange="generateCrmMessage()"><option value="">انتخاب مشتری</option></select></label>
+<label>انتخاب مشتری (اختیاری)<select id="crmMessageCustomer" onchange="generateCrmMessage()"><option value="">پیام عمومی بدون نام مشتری</option></select></label>
 <label>نوع پیام<select id="crmMessageType" onchange="generateCrmMessage()"><option value="thanks">تشکر پس از سفارش</option><option value="followup">پیگیری رضایت مشتری</option><option value="payment">یادآوری محترمانه تسویه</option><option value="welcome">خوشامدگویی و معرفی جهان‌تاب</option></select></label>
 <label>متن پیام (قابل ویرایش)<textarea id="crmMessageText" rows="8" style="width:100%;padding:13px;margin:8px 0 15px;background:#091727;border:1px solid #304967;border-radius:10px;color:#f1f7ff;font:14px Tahoma;line-height:2"></textarea></label>
 <div id="crmMessageStatus" class="status" hidden></div>
 <div class="actions"><button class="primary" onclick="copyCrmMessage()">کپی متن پیام</button><button onclick="saveCrmMessage()">ثبت در تاریخچه پیام‌ها</button></div>
+<h2>مشتریان باشگاه</h2>
+<p class="small">حذف از باشگاه فقط عضویت و اطلاعات تماس باشگاه را حذف می‌کند؛ فاکتورها و سوابق حسابداری محفوظ می‌مانند.</p>
+<div id="crmMemberList" class="recent-list"></div>
 <h2>تاریخچه پیام‌های آماده‌شده</h2>
 <div id="crmMessageHistory" class="recent-list"></div>
 </section>
@@ -617,6 +620,7 @@ let orders=rpReadJSON('orders',[]);
 let payments=rpReadJSON('rangpro_payments',[]);
 let crmContacts=rpReadJSON('rangpro_contacts',[]);
 let crmMessages=rpReadJSON('rangpro_messages',[]);
+let crmExcluded=rpReadJSON('rangpro_excluded',[]);
 let newspaperPricePerKg=Number(rpReadJSON('newspaperPricePerKg',0))||0;
 let profile=rpReadJSON('rangpro_business_profile',{name:'',phone:'',address:'',card:'',accountHolder:''});
 let current=[];
@@ -1169,10 +1173,10 @@ function restoreAutomaticLocalBackup(){
     const data=JSON.parse(raw);
     if(data.app!=='RangPro'||!Array.isArray(data.orders)||!Array.isArray(data.colors))throw new Error('ساختار نسخه بازیابی معتبر نیست.');
     if(!confirm('اطلاعات فعلی با نقطه بازیابی خودکار این دستگاه جایگزین شود؟'))return;
-    colors=data.colors;orders=data.orders;payments=Array.isArray(data.payments)?data.payments:[];crmContacts=Array.isArray(data.crmContacts)?data.crmContacts:[];crmMessages=Array.isArray(data.crmMessages)?data.crmMessages:[];
+    colors=data.colors;orders=data.orders;payments=Array.isArray(data.payments)?data.payments:[];crmContacts=Array.isArray(data.crmContacts)?data.crmContacts:[];crmMessages=Array.isArray(data.crmMessages)?data.crmMessages:[];crmExcluded=Array.isArray(data.crmExcluded)?data.crmExcluded:[];crmContacts=Array.isArray(data.crmContacts)?data.crmContacts:[];crmMessages=Array.isArray(data.crmMessages)?data.crmMessages:[];
     profile=data.profile&&typeof data.profile==='object'?data.profile:{name:'',phone:'',address:'',card:'',accountHolder:''};
     localStorage.setItem('colors',JSON.stringify(colors));localStorage.setItem('orders',JSON.stringify(orders));
-    localStorage.setItem('rangpro_payments',JSON.stringify(payments));localStorage.setItem('rangpro_contacts',JSON.stringify(crmContacts));localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+    localStorage.setItem('rangpro_payments',JSON.stringify(payments));localStorage.setItem('rangpro_contacts',JSON.stringify(crmContacts));localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));localStorage.setItem('rangpro_excluded',JSON.stringify(crmExcluded));localStorage.setItem('rangpro_contacts',JSON.stringify(crmContacts));localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
     loadBusinessProfile();renderColors();renderSelect();renderHistory();dashboard();renderAccounting();
     backupStatus('نقطه بازیابی خودکار با موفقیت برگردانده شد.');
   }catch(error){backupStatus('بازیابی خودکار ناموفق بود: '+error.message,true);}
@@ -1220,17 +1224,34 @@ function renderAccounting(){
 
 
 function renderCRM(){
-  const names=[...new Set([...orders.map(o=>String(o.name||'').trim()),...crmContacts.map(c=>String(c.name||'').trim())].filter(Boolean))];
+  const allNames=[...new Set([...orders.map(o=>String(o.name||'').trim()),...crmContacts.map(c=>String(c.name||'').trim())].filter(Boolean))];
+  const names=allNames.filter(n=>!crmExcluded.includes(n));
   const options=names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
   const nameList=document.getElementById('crmCustomerNames');
   const selector=document.getElementById('crmMessageCustomer');
   if(nameList)nameList.innerHTML=names.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');
-  if(selector){const old=selector.value;selector.innerHTML='<option value="">انتخاب مشتری</option>'+options;if(names.includes(old))selector.value=old;}
+  if(selector){const old=selector.value;selector.innerHTML='<option value="">پیام عمومی بدون نام مشتری</option>'+options;if(names.includes(old))selector.value=old;}
   const count=document.getElementById('crmCustomerCount');if(count)count.textContent=money(names.length);
   const msgCount=document.getElementById('crmMessageCount');if(msgCount)msgCount.textContent=money(crmMessages.length);
+  const members=document.getElementById('crmMemberList');
+  if(members)members.innerHTML=names.length?names.map(n=>{const c=crmContacts.find(x=>x.name===n);return '<div class="recent-row"><span class="recent-avatar">'+escapeHtml(n.slice(0,1))+'</span><span class="recent-info"><b>'+escapeHtml(n)+'</b><small>'+escapeHtml(c&&c.phone?c.phone:'مشتری ثبت‌شده از سفارش‌ها')+'</small></span><button class="warn" onclick="removeCrmMember(\''+escapeHtml(n).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,'\\\\\\\\\\\'')+'\')">حذف از باشگاه</button></div>';}).join(''):'<p class="empty-state">هنوز عضوی در باشگاه ثبت نشده است.</p>';
   const history=document.getElementById('crmMessageHistory');
-  if(history)history.innerHTML=crmMessages.length?crmMessages.slice(0,30).map(m=>'<div class="item"><b>'+escapeHtml(m.name)+'</b><br><span class="small">'+escapeHtml(m.typeLabel)+' · '+escapeHtml(m.date)+'</span><p style="white-space:pre-wrap;line-height:2">'+escapeHtml(m.text)+'</p><button onclick="copySavedCrmMessage('+Number(m.id)+')">کپی دوباره</button></div>').join(''):'<p class="empty-state">هنوز پیامی ثبت نشده است.</p>';
-  if(selector&&selector.value)generateCrmMessage();
+  if(history)history.innerHTML=crmMessages.length?crmMessages.slice(0,30).map(m=>'<div class="item"><b>'+escapeHtml(m.name||'پیام عمومی')+'</b><br><span class="small">'+escapeHtml(m.typeLabel)+' · '+escapeHtml(m.date)+'</span><p style="white-space:pre-wrap;line-height:2">'+escapeHtml(m.text)+'</p><div class="actions"><button onclick="copySavedCrmMessage('+Number(m.id)+')">کپی دوباره</button><button class="warn" onclick="deleteCrmMessage('+Number(m.id)+')">حذف پیام</button></div></div>').join(''):'<p class="empty-state">هنوز پیامی ثبت نشده است.</p>';
+  if(selector)generateCrmMessage();
+}
+function removeCrmMember(name){
+  if(!confirm('این مشتری از باشگاه مشتریان حذف شود؟ فاکتورها و سوابق حسابداری محفوظ می‌مانند.'))return;
+  crmExcluded=[...new Set([...crmExcluded,name])];
+  crmContacts=crmContacts.filter(c=>c.name!==name);
+  localStorage.setItem('rangpro_excluded',JSON.stringify(crmExcluded));
+  localStorage.setItem('rangpro_contacts',JSON.stringify(crmContacts));
+  renderCRM();
+}
+function deleteCrmMessage(id){
+  if(!confirm('این پیام از تاریخچه باشگاه مشتریان حذف شود؟'))return;
+  crmMessages=crmMessages.filter(m=>Number(m.id)!==Number(id));
+  localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));
+  createAutomaticLocalBackup();renderCRM();
 }
 function saveCrmContact(){
   const name=document.getElementById('crmContactName').value.trim();
@@ -1245,7 +1266,8 @@ function saveCrmContact(){
   const status=document.getElementById('crmMessageStatus');status.hidden=false;status.textContent='اطلاعات تماس مشتری ذخیره شد.';
 }
 function generateCrmMessage(){
-  const name=document.getElementById('crmMessageCustomer').value;
+  const name=document.getElementById('crmMessageCustomer').value.trim();
+  const greeting=name?'جناب/سرکار '+name+' گرامی':'مشتری گرامی';
   const type=document.getElementById('crmMessageType').value;
   const messages={
     thanks:'جناب/سرکار '+name+' گرامی\n\nاز اعتماد ارزشمند شما به مجموعه جهان‌تاب سپاسگزاریم. انتخاب شما برای ما صرفاً ثبت یک سفارش نیست؛ بلکه فرصتی است برای نشان دادن تعهد ما به کیفیت، دقت و خوش‌قولی.\n\nامیدواریم نتیجه خدمات ارائه‌شده، رضایت کامل شما را به همراه داشته باشد. مجموعه جهان‌تاب همواره برای حفظ اعتماد شما و ارائه تجربه‌ای بهتر در کنار شماست.\n\nبا احترام\nمجموعه جهان‌تاب',
@@ -1254,7 +1276,7 @@ function generateCrmMessage(){
     welcome:'جناب/سرکار '+name+' گرامی\n\nبه جمع مشتریان مجموعه جهان‌تاب خوش آمدید. ما با تکیه بر دقت در اجرا، کیفیت مواد و توجه به جزئیات تلاش می‌کنیم تجربه‌ای مطمئن و رضایت‌بخش برای شما فراهم کنیم.\n\nبرای دریافت راهنمایی، پیگیری سفارش یا آشنایی با خدمات ما، در هر زمان می‌توانید با مجموعه در ارتباط باشید.\n\nبا احترام\nمجموعه جهان‌تاب'
   };
   const field=document.getElementById('crmMessageText');
-  if(field)field.value=name?(messages[type]||messages.thanks):'ابتدا مشتری را انتخاب کنید.';
+  if(field)field.value=messages[type]||messages.thanks;
 }
 async function copyCrmMessage(){
   const text=document.getElementById('crmMessageText').value.trim();
@@ -1266,9 +1288,9 @@ function saveCrmMessage(){
   const name=document.getElementById('crmMessageCustomer').value;
   const text=document.getElementById('crmMessageText').value.trim();
   const type=document.getElementById('crmMessageType');
-  if(!name||!text||text==='ابتدا مشتری را انتخاب کنید.')return alert('مشتری و متن پیام را مشخص کن.');
+  if(!text||text==='ابتدا مشتری را انتخاب کنید.')return alert('متن پیام را وارد کن.');
   const labels={thanks:'تشکر پس از سفارش',followup:'پیگیری رضایت',payment:'یادآوری تسویه',welcome:'خوشامدگویی'};
-  crmMessages.unshift({id:Date.now(),name,text,type:type.value,typeLabel:labels[type.value]||'پیام اختصاصی',date:new Date().toLocaleDateString('fa-IR'),createdAt:new Date().toISOString()});
+  crmMessages.unshift({id:Date.now(),name:name||'',text,type:type.value,typeLabel:labels[type.value]||'پیام اختصاصی',date:new Date().toLocaleDateString('fa-IR'),createdAt:new Date().toISOString()});
   localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));createAutomaticLocalBackup();renderCRM();
   const s=document.getElementById('crmMessageStatus');s.hidden=false;s.textContent='پیام در تاریخچه ذخیره شد؛ هنوز ارسال نشده است.';
 }
@@ -1280,7 +1302,7 @@ async function copySavedCrmMessage(id){
 
 function backupStatus(message,warn=false){const el=document.getElementById('backupStatus');if(!el)return;el.hidden=false;el.textContent=message;el.className='status'+(warn?' warn':'');}
 function exportBackup(){
-const payload={app:'RangPro',schemaVersion:3,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,payments,profile,crmContacts,crmMessages};
+const payload={app:'RangPro',schemaVersion:3,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,payments,profile,crmContacts,crmMessages,crmExcluded};
 const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
 a.download='RangPro-backup-'+new Date().toISOString().slice(0,10)+'.json';
