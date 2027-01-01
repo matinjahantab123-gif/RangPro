@@ -304,6 +304,7 @@ th{color:#8acbff;background:#172d47}
 <button onclick="show('invoice',this)">فاکتور</button>
 <button onclick="show('history',this)">سوابق</button>
 <button onclick="show('settings',this)">تنظیمات</button>
+<button onclick="show('accounting',this)">حسابداری</button>
 </nav>
 
 <section id="home" class="panel active">
@@ -438,12 +439,37 @@ th{color:#8acbff;background:#172d47}
 <p class="small">فقط فایل پشتیبان JSON که از RangPro گرفته شده انتخاب کن. بازیابی، اطلاعات فعلی سفارش‌ها و رنگ‌ها را جایگزین می‌کند.</p>
 <input id="backupFile" type="file" accept=".json,application/json">
 <button onclick="importBackup()">بازیابی از فایل پشتیبان</button>
+<button onclick="restoreAutomaticLocalBackup()">بازیابی نقطه خودکار همین دستگاه</button>
+<p class="small">نسخه خودکار، یک نقطه بازیابی محلی است و جایگزین پشتیبان‌گیری ابری یا همگام‌سازی بین گوشی‌ها نیست. برای نگهداری خارج از دستگاه، فایل پشتیبان را هم دریافت کن.</p>
 <div id="backupStatus" class="status" hidden></div>
 <h2>امنیت و نسخه برنامه</h2>
 <p class="small">نسخه <span id="rpVersionLabel">1.1.0</span> · قفل برنامه برای جلوگیری از ورود اتفاقی است و جایگزین احراز هویت امن سروری نیست.</p>
 <button onclick="changeRangProPassword()">تغییر رمز ورود</button>
 <button onclick="lockRangPro()">قفل کردن برنامه</button>
 <button class="warn" onclick="if(confirm('تمام سفارش‌ها، رنگ‌ها و تنظیمات این مرورگر پاک شوند؟ ابتدا از اطلاعات نسخه پشتیبان بگیر.')){localStorage.clear();location.reload()}">پاک کردن تمام اطلاعات این دستگاه</button>
+
+</section>
+
+<section id="accounting" class="panel">
+<h2>دفتر حساب مشتریان و صندوق</h2>
+<p class="small">مانده هر مشتری از فاکتورهای ثبت‌شده منهای دریافت‌های ثبت‌شده محاسبه می‌شود. مبالغ این بخش ریالی هستند. اطلاعات فعلاً فقط روی همین دستگاه ذخیره می‌شوند.</p>
+<div class="stats-grid">
+<div class="stat"><span class="stat-label">جمع فاکتورها</span><strong id="accInvoices">۰</strong><small>ریال</small></div>
+<div class="stat"><span class="stat-label">جمع دریافت‌ها</span><strong id="accReceipts">۰</strong><small>ریال</small></div>
+<div class="stat"><span class="stat-label">مانده کل مشتریان</span><strong id="accBalance">۰</strong><small>ریال</small></div>
+</div>
+<h2>ثبت دریافت از مشتری</h2>
+<div class="profile-grid">
+<label>نام مشتری<input id="paymentCustomer" maxlength="100" list="accountCustomerOptions" placeholder="نام مشتری"></label>
+<datalist id="accountCustomerOptions"></datalist>
+<label>مبلغ دریافت (ریال)<input id="paymentAmount" inputmode="numeric" placeholder="مثلاً ۵۰۰۰۰۰۰"></label>
+<label class="wide">توضیحات<input id="paymentNote" maxlength="200" placeholder="مثلاً کارت به کارت / نقدی"></label>
+</div>
+<div class="actions"><button class="primary" onclick="addCustomerPayment()">ثبت دریافت</button></div>
+<h2>مانده حساب مشتریان</h2>
+<div id="customerBalances" class="recent-list"></div>
+<h2>گردش صندوق و دریافت‌ها</h2>
+<div id="paymentHistory"></div>
 </section>
 
 </main>
@@ -559,10 +585,11 @@ window.addEventListener('DOMContentLoaded',()=>{
   setTimeout(showRangProLogin,1800);
 });
 
-const RP_VERSION='1.1.0';
+const RP_VERSION='1.2.0';
 function rpReadJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value===null?fallback:value;}catch(error){console.warn('RangPro: unreadable saved data',key,error);return fallback;}}
 let colors=rpReadJSON('colors',[]);
 let orders=rpReadJSON('orders',[]);
+let payments=rpReadJSON('rangpro_payments',[]);
 let newspaperPricePerKg=Number(rpReadJSON('newspaperPricePerKg',0))||0;
 let profile=rpReadJSON('rangpro_business_profile',{name:'',phone:'',address:'',card:'',accountHolder:''});
 let current=[];
@@ -595,6 +622,7 @@ if(id==='history')renderHistory();
 if(id==='colors')renderColors();
 if(id==='order')renderSelect();
 if(id==='home')dashboard();
+if(id==='accounting')renderAccounting();
 }
 
 function addColor(){
@@ -945,6 +973,7 @@ total
 }
 
 localStorage.orders=JSON.stringify(orders);
+createAutomaticLocalBackup();
 
 const saved=orders.find(o=>o.id===savedId);
 
@@ -1042,6 +1071,7 @@ if(!confirm('این سفارش حذف شود؟'))return;
 
 orders=orders.filter(o=>o.id!==id);
 localStorage.orders=JSON.stringify(orders);
+createAutomaticLocalBackup();
 
 renderHistory();
 dashboard();
@@ -1094,9 +1124,75 @@ const fields={businessName:'name',businessPhone:'phone',accountHolder:'accountHo
 Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=profile[key]||'';});
 const version=document.getElementById('rpVersionLabel');if(version)version.textContent=RP_VERSION;
 }
+
+function createAutomaticLocalBackup(){
+  try{
+    const snapshot={app:'RangPro',schemaVersion:2,createdAt:new Date().toISOString(),colors,orders,payments,profile};
+    localStorage.setItem('rangpro_auto_backup',JSON.stringify(snapshot));
+    localStorage.setItem('rangpro_auto_backup_at',snapshot.createdAt);
+    const status=document.getElementById('backupStatus');
+    if(status){status.hidden=false;status.textContent='نقطه بازیابی خودکار روی همین دستگاه به‌روز شد: '+new Date(snapshot.createdAt).toLocaleString('fa-IR');status.className='status';}
+  }catch(error){console.warn('RangPro local backup failed',error);}
+}
+function restoreAutomaticLocalBackup(){
+  const raw=localStorage.getItem('rangpro_auto_backup');
+  if(!raw)return backupStatus('هنوز نسخه بازیابی خودکاری روی این دستگاه وجود ندارد.',true);
+  try{
+    const data=JSON.parse(raw);
+    if(data.app!=='RangPro'||!Array.isArray(data.orders)||!Array.isArray(data.colors))throw new Error('ساختار نسخه بازیابی معتبر نیست.');
+    if(!confirm('اطلاعات فعلی با نقطه بازیابی خودکار این دستگاه جایگزین شود؟'))return;
+    colors=data.colors;orders=data.orders;payments=Array.isArray(data.payments)?data.payments:[];
+    profile=data.profile&&typeof data.profile==='object'?data.profile:{name:'',phone:'',address:'',card:'',accountHolder:''};
+    localStorage.setItem('colors',JSON.stringify(colors));localStorage.setItem('orders',JSON.stringify(orders));
+    localStorage.setItem('rangpro_payments',JSON.stringify(payments));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+    loadBusinessProfile();renderColors();renderSelect();renderHistory();dashboard();renderAccounting();
+    backupStatus('نقطه بازیابی خودکار با موفقیت برگردانده شد.');
+  }catch(error){backupStatus('بازیابی خودکار ناموفق بود: '+error.message,true);}
+}
+function addCustomerPayment(){
+  const name=document.getElementById('paymentCustomer').value.trim();
+  const amount=Math.round(Number(digits(document.getElementById('paymentAmount').value).replace(/,/g,'')));
+  const note=document.getElementById('paymentNote').value.trim();
+  if(!name)return alert('نام مشتری را وارد کن.');
+  if(!Number.isSafeInteger(amount)||amount<=0)return alert('مبلغ دریافت باید عددی معتبر و بیشتر از صفر باشد.');
+  payments.unshift({id:Date.now(),name,amount,note,date:new Date().toLocaleDateString('fa-IR'),createdAt:new Date().toISOString()});
+  localStorage.setItem('rangpro_payments',JSON.stringify(payments));
+  document.getElementById('paymentCustomer').value='';
+  document.getElementById('paymentAmount').value='';
+  document.getElementById('paymentNote').value='';
+  createAutomaticLocalBackup();
+  renderAccounting();
+  alert('دریافت مشتری ثبت شد.');
+}
+function deleteCustomerPayment(id){
+  if(!confirm('این دریافت از دفتر حساب حذف شود؟'))return;
+  payments=payments.filter(p=>p.id!==id);
+  localStorage.setItem('rangpro_payments',JSON.stringify(payments));
+  createAutomaticLocalBackup();
+  renderAccounting();
+}
+function renderAccounting(){
+  const invoiceTotal=orders.reduce((sum,o)=>sum+(Number.isFinite(Number(o.totalRial))?Math.max(0,Number(o.totalRial)):Math.max(0,Math.round(Number(o.total||0)*10))),0);
+  const receiptTotal=payments.reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
+  const el=id=>document.getElementById(id);
+  if(!el('accInvoices'))return;
+  el('accInvoices').textContent=money(invoiceTotal);
+  el('accReceipts').textContent=money(receiptTotal);
+  el('accBalance').textContent=money(invoiceTotal-receiptTotal);
+  const names=[...new Set([...orders.map(o=>String(o.name||'').trim()),...payments.map(p=>String(p.name||'').trim())].filter(Boolean))];
+  el('accountCustomerOptions').innerHTML=names.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');
+  const rows=names.map(name=>{
+    const billed=orders.filter(o=>String(o.name||'').trim()===name).reduce((sum,o)=>sum+(Number.isFinite(Number(o.totalRial))?Math.max(0,Number(o.totalRial)):Math.max(0,Math.round(Number(o.total||0)*10))),0);
+    const received=payments.filter(p=>String(p.name||'').trim()===name).reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
+    return {name,billed,received,balance:billed-received};
+  }).sort((a,b)=>b.balance-a.balance);
+  el('customerBalances').innerHTML=rows.length?rows.map(r=>'<div class="recent-row"><span class="recent-avatar">'+escapeHtml(r.name.slice(0,1))+'</span><span class="recent-info"><b>'+escapeHtml(r.name)+'</b><small>فاکتور: '+money(r.billed)+' ریال · دریافت: '+money(r.received)+' ریال</small></span><span class="recent-amount">'+money(r.balance)+' ریال</span></div>').join(''):'<p class="small">هنوز فاکتور یا دریافتی ثبت نشده است.</p>';
+  el('paymentHistory').innerHTML=payments.length?payments.map(p=>'<div class="item"><b>'+escapeHtml(p.name)+'</b><br><span class="small">'+escapeHtml(p.date||'')+' · '+escapeHtml(p.note||'بدون توضیح')+'</span><br><b>'+money(p.amount)+' ریال</b><div class="actions"><button class="warn" onclick="deleteCustomerPayment('+Number(p.id)+')">حذف دریافت</button></div></div>').join(''):'<p class="small">هنوز دریافتی ثبت نشده است.</p>';
+}
+
 function backupStatus(message,warn=false){const el=document.getElementById('backupStatus');if(!el)return;el.hidden=false;el.textContent=message;el.className='status'+(warn?' warn':'');}
 function exportBackup(){
-const payload={app:'RangPro',schemaVersion:1,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,profile};
+const payload={app:'RangPro',schemaVersion:2,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,payments,profile};
 const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
 a.download='RangPro-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1110,8 +1206,9 @@ try{
 const data=JSON.parse(await file.text());
 if(data.app!=='RangPro'||!Array.isArray(data.colors)||!Array.isArray(data.orders))throw new Error('ساختار فایل پشتیبان معتبر نیست.');
 if(!confirm('اطلاعات فعلی با اطلاعات این فایل جایگزین شوند؟ پیشنهاد می‌شود ابتدا از اطلاعات فعلی خروجی بگیری.'))return;
-colors=data.colors;orders=data.orders;profile=data.profile&&typeof data.profile==='object'?data.profile:{name:'',phone:'',address:'',card:'',accountHolder:''};
-localStorage.setItem('colors',JSON.stringify(colors));localStorage.setItem('orders',JSON.stringify(orders));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+colors=data.colors;orders=data.orders;payments=Array.isArray(data.payments)?data.payments:[];profile=data.profile&&typeof data.profile==='object'?data.profile:{name:'',phone:'',address:'',card:'',accountHolder:''};
+localStorage.setItem('colors',JSON.stringify(colors));localStorage.setItem('orders',JSON.stringify(orders));localStorage.setItem('rangpro_payments',JSON.stringify(payments));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+createAutomaticLocalBackup();
 loadBusinessProfile();renderColors();renderSelect();renderHistory();dashboard();backupStatus('بازیابی با موفقیت انجام شد.');
 }catch(error){backupStatus('فایل قابل بازیابی نیست: '+error.message,true);}
 }
@@ -1121,6 +1218,7 @@ renderSelect();
 loadBusinessProfile();
 dashboard();
 renderMeasurements();
+if(!localStorage.getItem('rangpro_auto_backup'))createAutomaticLocalBackup();
 
 </script>
 <script>
