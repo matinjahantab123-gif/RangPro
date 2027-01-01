@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rangpro-shell-v4';
+const CACHE_NAME = 'rangpro-shell-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/rangpro.svg'];
 
 self.addEventListener('install', event => {
