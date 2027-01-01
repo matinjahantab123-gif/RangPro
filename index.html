@@ -994,7 +994,7 @@ const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
 const description=String(o.description||'').trim();
 document.getElementById('invoiceContent').innerHTML=
-'<div class="paper-head">
+`<div class="paper-head">
 <svg class="jahantab-logo" viewBox="0 0 760 260" role="img" aria-label="JAHANTAB COLOR">
 <defs><linearGradient id="jcBlue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2878c9"/><stop offset=".48" stop-color="#123e70"/><stop offset="1" stop-color="#071d39"/></linearGradient><linearGradient id="jcGold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a96b16"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#a96b16"/></linearGradient></defs>
 <path d="M45 100 L180 18 L320 100" fill="none" stroke="url(#jcGold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1009,7 +1009,7 @@ document.getElementById('invoiceContent').innerHTML=
 <text x="435" y="229" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-style="italic" font-weight="900" letter-spacing="4" fill="#fff">COLOR</text>
 </svg>
 <p class="services">سیلر و کیلر، پلی‌استر و پلی‌یورتان | MDF خام | انواع درب‌های گردویی، زیتونی، ملچ و غیره</p>
-<p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
+<p class="workline">شماره همراه: ${businessPhone}</p></div>`+
 '<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span>'+(description?'<span class="invoice-description">توضیحات سفارش: '+escapeHtml(description)+'</span>':'')+'</div>'+
 '<table class="paper-table"><colgroup><col style="width:6%"><col style="width:34%"><col style="width:14%"><col style="width:20%"><col style="width:26%"></colgroup><thead><tr><th>ردیف</th><th>شرح / رنگ</th><th>متراژ کل</th><th>قیمت (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
 '<div class="paper-bottom"><span class="words">جمع قبل از تخفیف: '+fa(money(Math.round(((Number.isFinite(Number(o.grossTotal))?Number(o.grossTotal):(Number(o.total)||0)+(Number(o.discountRial)||0)/10))*10)))+' ریال<br>تخفیف: '+fa(money(Number(o.discountRial)||0))+' ریال<br>مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+fa(money(totalRial))+' ریال</span></div><div class="paper-footer"></div>';
