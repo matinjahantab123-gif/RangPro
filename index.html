@@ -1087,4 +1087,30 @@ if ('serviceWorker' in navigator) {
 
 <style>#invoiceContent .paper-table .amount-cell{font-weight:900;font-size:13px;direction:ltr;text-align:center;white-space:nowrap}#invoiceContent .paper-bottom .grand{white-space:nowrap}</style>
 
-<style>#invoiceContent .invoice-description{grid-column:1/-1;font-weight:700;white-space:normal;overflow-wrap:anywhere}#invoiceContent .paper-table .amount-cell{font-weight:900;font-size:13px;direction:ltr;text-align:center;white-space:nowrap}</style>
+<style>#invoiceContent .invoice-description{grid-column:1/-1;font-weight:700;white-space:normal;overflow-wrap:anywhere}#invoiceContent .paper-table .amount-cell{font-weight:900;font-size:13px;direction:ltr;text-align:center;white-space:nowrap}
+/* Compact A4 print layout: keep the complete invoice on one page */
+@media print{
+ @page{size:A4 portrait;margin:5mm}
+ html,body{width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,nav,.no-print,#invoice>h2{display:none!important}
+ main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ .panel{display:none!important}
+ #invoice{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important}
+ #invoiceContent{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:3mm!important;border:1.5px solid #17365d!important;box-shadow:none!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #invoiceContent .paper-head{margin:-3mm -3mm 3mm!important;padding:5px 8px 5px!important;border-bottom-width:2px!important}
+ #invoiceContent .paper-head h2{font-size:18px!important;line-height:1.25!important;margin:0 0 2px!important}
+ #invoiceContent .paper-head p{font-size:9px!important;line-height:1.35!important}
+ #invoiceContent .paper-head .workline{font-size:10px!important;margin-top:2px!important}
+ #invoiceContent .paper-meta{font-size:9px!important;line-height:1.3!important;gap:3px 10px!important;padding:4px 3px 5px!important;margin:0 0 4px!important}
+ #invoiceContent .paper-meta span{white-space:normal!important}
+ #invoiceContent .paper-table{font-size:9px!important;margin:0!important}
+ #invoiceContent .paper-table thead th{height:8mm!important;padding:2px!important;font-size:10px!important;line-height:1.2!important}
+ #invoiceContent .paper-table tbody td{height:7mm!important;padding:1px 3px!important;font-size:9px!important;line-height:1.15!important}
+ #invoiceContent .paper-bottom{min-height:10mm!important;padding:3px 5px!important;font-size:9px!important;line-height:1.35!important}
+ #invoiceContent .paper-bottom .grand{font-size:10px!important;padding:2px!important}
+ #invoiceContent .paper-footer{margin-top:3px!important;font-size:8px!important}
+ #invoiceContent table,#invoiceContent thead,#invoiceContent tbody,#invoiceContent tr{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+
+</style>
