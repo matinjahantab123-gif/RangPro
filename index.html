@@ -385,7 +385,7 @@ th{color:#8acbff;background:#172d47}
 <button onclick="addBlankMeasurement()">افزودن ردیف دستی</button>
 
 <p>متراژ کل: <strong id="area">۰</strong> مترمربع</p>
-
+<div class="item"><label for="newspaperKg">روزنامه — مقدار به کیلوگرم</label><input id="newspaperKg" type="number" min="0" step="0.01" placeholder="مثلاً ۲٫۵"><label for="discountRial">تخفیف (ریال)</label><input id="discountRial" type="number" min="0" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div>
 <button class="primary" onclick="saveOrder()">ثبت و ذخیره سفارش</button>
 </section>
 
@@ -399,7 +399,7 @@ th{color:#8acbff;background:#172d47}
 <input id="newPrice" type="number" placeholder="مثلاً ۲۰۰۰۰۰">
 
 <button class="primary" onclick="addColor()">ثبت رنگ</button>
-
+<div class="item"><label for="newspaperPrice">قیمت هر کیلو روزنامه (تومان)</label><input id="newspaperPrice" type="number" min="0" step="1" placeholder="قیمت هر کیلو"><button onclick="saveNewspaperPrice()">ثبت قیمت روزنامه</button><p class="small">قیمت روزنامه بر اساس وزن واردشده در سفارش محاسبه می‌شود.</p></div>
 <div id="colorList"></div>
 </section>
 
@@ -558,6 +558,7 @@ const RP_VERSION='1.1.0';
 function rpReadJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value===null?fallback:value;}catch(error){console.warn('RangPro: unreadable saved data',key,error);return fallback;}}
 let colors=rpReadJSON('colors',[]);
 let orders=rpReadJSON('orders',[]);
+let newspaperPricePerKg=Number(rpReadJSON('newspaperPricePerKg',0))||0;
 let profile=rpReadJSON('rangpro_business_profile',{name:'',phone:'',address:'',card:'',accountHolder:''});
 let current=[];
 let editingOrderId=null;
@@ -607,7 +608,15 @@ renderColors();
 renderSelect();
 }
 
+function saveNewspaperPrice(){
+ const p=Number(document.getElementById('newspaperPrice').value);
+ if(!Number.isFinite(p)||p<0)return alert('قیمت معتبر وارد کن');
+ newspaperPricePerKg=p;
+ localStorage.setItem('newspaperPricePerKg',String(p));
+ alert('قیمت هر کیلو روزنامه ذخیره شد.');
+}
 function renderColors(){
+const np=document.getElementById('newspaperPrice');if(np)np.value=newspaperPricePerKg||'';
 document.getElementById('colorList').innerHTML=colors.map((c,i)=>
 `<div class="item">
 ${escapeHtml(c.name)} — ${money(c.price)} تومان
@@ -869,10 +878,14 @@ grouped[m.color]={area:0,price:m.price};
 grouped[m.color].area+=m.area;
 });
 
-const total=Object.values(grouped).reduce(
-(s,g)=>s+g.area*g.price,0
-);
-
+const colorTotal=Object.values(grouped).reduce((s,g)=>s+g.area*g.price,0);
+const newspaperKg=Math.max(0,Number(document.getElementById('newspaperKg').value)||0);
+const discountRial=Math.max(0,Math.round(Number(document.getElementById('discountRial').value)||0));
+if(newspaperKg>0&&newspaperPricePerKg<=0)return alert('ابتدا قیمت هر کیلو روزنامه را در مدیریت رنگ ثبت کن.');
+const newspaperTotal=newspaperKg*newspaperPricePerKg;
+const grossTotal=colorTotal+newspaperTotal;
+const totalRial=Math.max(0,Math.round(grossTotal*10)-discountRial);
+const total=totalRial/10;
 let savedId;
 
 if(editingOrderId){
@@ -886,6 +899,12 @@ name,
 description:document.getElementById('description').value,
 items:current,
 grouped,
+newspaperKg,
+newspaperPricePerKg,
+newspaperTotal,
+discountRial,
+grossTotal,
+totalRial,
 total
 };
 }
@@ -901,6 +920,12 @@ description:document.getElementById('description').value,
 date:new Date().toLocaleDateString('fa-IR'),
 items:current,
 grouped,
+newspaperKg,
+newspaperPricePerKg,
+newspaperTotal,
+discountRial,
+grossTotal,
+totalRial,
 total
 });
 }
@@ -912,6 +937,8 @@ const saved=orders.find(o=>o.id===savedId);
 current=[];
 document.getElementById('customer').value='';
 document.getElementById('description').value='';
+document.getElementById('newspaperKg').value='';
+document.getElementById('discountRial').value='';
 document.getElementById('sheetImage').value='';
 document.getElementById('imagePreview').hidden=true;
 
@@ -933,17 +960,17 @@ function openInvoice(id){
 const o=orders.find(o=>o.id===id);if(!o)return;
 const items=Array.isArray(o.items)?o.items:[];
 const totalArea=items.reduce((sum,m)=>sum+(Number(m.area)||((Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000)),0);
-const totalRial=Math.round((Number(o.total)||0)*10);
+const totalRial=Number.isFinite(Number(o.totalRial))?Math.max(0,Math.round(Number(o.totalRial))):Math.round((Number(o.total)||0)*10);
 const fa=v=>String(v??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const groupedRows=Object.entries(o.grouped||{}).map(([name,g])=>({name,area:Number(g.area)||0,price:Number(g.price)||0}));
 const invoiceRows=groupedRows.length?groupedRows:[{name:(items.map(m=>m.color).filter(Boolean).join('، ')||'سفارش'),area:totalArea,price:0}];
-const rows=Array.from({length:Math.max(16,invoiceRows.length)},(_,i)=>{
- const n=fa(i+1),g=invoiceRows[i];
- if(!g)return '<tr><td>'+n+'</td><td class="desc"></td><td></td><td></td><td></td></tr>';
- const feeRial=Math.round(g.price*10);
- const amountRial=Math.round(g.area*g.price*10);
- return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(g.name)+'</td><td>'+fmt(g.area)+'</td><td>'+fa(money(feeRial))+'</td><td class="amount-cell">'+fa(money(amountRial))+'</td></tr>';
-}).join('');
+const newspaperKg=Math.max(0,Number(o.newspaperKg)||0);
+const newspaperPrice=Number(o.newspaperPricePerKg)||0;
+const newspaperTotalRial=Math.round(newspaperKg*newspaperPrice*10);
+const rows=invoiceRows.map((g,i)=>{
+ const feeRial=Math.round(g.price*10),amountRial=Math.round(g.area*g.price*10);
+ return '<tr><td>'+fa(i+1)+'</td><td class="desc">'+escapeHtml(g.name)+'</td><td>'+fmt(g.area)+' م²</td><td>'+fa(money(feeRial))+'</td><td class="amount-cell">'+fa(money(amountRial))+'</td></tr>';
+}).concat(newspaperKg>0?['<tr><td>'+fa(invoiceRows.length+1)+'</td><td class="desc">روزنامه</td><td>'+fmt(newspaperKg)+' کیلو</td><td>'+fa(money(Math.round(newspaperPrice*10)))+'</td><td class="amount-cell">'+fa(money(newspaperTotalRial))+'</td></tr>']:[]).join('');
 const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
 const description=String(o.description||'').trim();
@@ -951,7 +978,7 @@ document.getElementById('invoiceContent').innerHTML=
 '<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
 '<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span>'+(description?'<span class="invoice-description">توضیحات سفارش: '+escapeHtml(description)+'</span>':'')+'</div>'+
 '<table class="paper-table"><colgroup><col style="width:6%"><col style="width:34%"><col style="width:14%"><col style="width:20%"><col style="width:26%"></colgroup><thead><tr><th>ردیف</th><th>شرح / رنگ</th><th>متراژ کل</th><th>قیمت (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-'<div class="paper-bottom"><span class="words">مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+fa(money(totalRial))+' ریال</span></div><div class="paper-footer"></div>';
+'<div class="paper-bottom"><span class="words">جمع قبل از تخفیف: '+fa(money(Math.round((Number(o.grossTotal)||0)*10)))+' ریال<br>تخفیف: '+fa(money(Number(o.discountRial)||0))+' ریال<br>مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+fa(money(totalRial))+' ریال</span></div><div class="paper-footer"></div>';
 document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
 document.getElementById('invoice').classList.add('active');
 }
@@ -964,6 +991,8 @@ current=o.items.map(m=>({...m}));
 
 document.getElementById('customer').value=o.name;
 document.getElementById('description').value=o.description||'';
+document.getElementById('newspaperKg').value=o.newspaperKg||'';
+document.getElementById('discountRial').value=o.discountRial||'';
 
 const ci=colors.findIndex(c=>c.name===(o.items[0]?.color||''));
 if(ci>=0)document.getElementById('colorSelect').value=ci;
