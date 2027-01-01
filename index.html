@@ -444,6 +444,56 @@ th{color:#8acbff;background:#172d47}
 
 </main>
 
+
+<!-- RangPro login fallback -->
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('rpLogin');
+  const gate = document.getElementById('rpGate');
+  const field = document.getElementById('rpPassword');
+  const error = document.getElementById('rpGateError');
+  if (!form || !gate || !field || !error) return;
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const entered = field.value;
+    if (!entered) {
+      error.textContent = 'رمز عبور را وارد کنید.';
+      return;
+    }
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    error.textContent = 'در حال بررسی رمز...';
+    try {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('crypto unavailable');
+      }
+      const bytes = new TextEncoder().encode(entered);
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      const hash = Array.from(new Uint8Array(digest)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+      const stored = localStorage.getItem('rangpro_password_hash') ||
+        '0f5ffc31581508b680835c28b21af60c5d317ef22cdfbcfb30cec82c6343f75f';
+      if (hash === stored) {
+        gate.hidden = true;
+        error.textContent = '';
+        field.value = '';
+      } else {
+        error.textContent = 'رمز عبور صحیح نیست. دوباره تلاش کنید.';
+        field.value = '';
+        field.focus();
+      }
+    } catch (err) {
+      error.textContent = 'بررسی رمز انجام نشد؛ صفحه را در مرورگر Chrome باز کنید.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }, true);
+});
+</script>
+
 <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <script>
