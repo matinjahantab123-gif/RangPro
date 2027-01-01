@@ -159,7 +159,9 @@ th{color:#8acbff;background:#172d47}
 .rp-progress{height:3px;overflow:hidden;border-radius:5px;background:#29445f;margin:20px auto 0;max-width:210px}
 .rp-progress i{display:block;width:0;height:100%;background:#76c5ff;animation:rpProgress 1.7s ease forwards}
 #rpLogin{display:none;text-align:right}
-#rpLogin.show{display:block;animation:rpCardIn .35s ease both}
+#rpLogin.show{display:block!important;visibility:visible!important;opacity:1!important;animation:rpCardIn .35s ease both}
+#rpLogin.show button{display:block!important;visibility:visible!important;width:100%;min-height:48px;margin-top:14px;position:relative;z-index:2}
+#rpLogin.show input{display:block!important;visibility:visible!important;width:100%}
 #rpLogin label{display:block;margin:10px 0 5px}
 #rpLogin input{margin:5px 0 12px}
 #rpLogin button{width:100%;padding:14px}
