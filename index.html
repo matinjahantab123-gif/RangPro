@@ -994,7 +994,22 @@ const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
 const description=String(o.description||'').trim();
 document.getElementById('invoiceContent').innerHTML=
-'<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
+'<div class="paper-head">
+<svg class="jahantab-logo" viewBox="0 0 760 260" role="img" aria-label="JAHANTAB COLOR">
+<defs><linearGradient id="jcBlue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2878c9"/><stop offset=".48" stop-color="#123e70"/><stop offset="1" stop-color="#071d39"/></linearGradient><linearGradient id="jcGold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a96b16"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#a96b16"/></linearGradient></defs>
+<path d="M45 100 L180 18 L320 100" fill="none" stroke="url(#jcGold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88 95 L180 39 L272 95" fill="none" stroke="#123e70" stroke-width="11" stroke-linecap="round"/>
+<path d="M330 90 C410 5 510 8 610 42" fill="none" stroke="#1687df" stroke-width="13" stroke-linecap="round"/>
+<path d="M345 102 C455 18 560 28 650 54" fill="none" stroke="#ed2784" stroke-width="9" stroke-linecap="round"/>
+<path d="M370 112 C475 45 585 52 675 67" fill="none" stroke="#ffb321" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(626 18) rotate(18)"><rect x="0" y="0" width="80" height="26" rx="10" fill="url(#jcBlue)" stroke="#123e70" stroke-width="4"/><path d="M70 20 L88 52 L76 70" fill="none" stroke="#17395e" stroke-width="9" stroke-linecap="round"/></g>
+<text x="380" y="157" text-anchor="middle" font-family="Arial,sans-serif" font-size="91" font-style="italic" font-weight="900" letter-spacing="1.5" fill="url(#jcBlue)" stroke="#09284b" stroke-width="2">JAHANTAB</text>
+<rect x="172" y="176" width="416" height="65" rx="17" fill="url(#jcBlue)" stroke="url(#jcGold)" stroke-width="6"/>
+<g transform="translate(195 188)"><path d="M0 0h25l-30 42h-25z" fill="#00b8ff"/><path d="M38 0h25L33 42H8z" fill="#9238df"/><path d="M76 0h25L71 42H46z" fill="#f32955"/><path d="M114 0h25l-30 42h-25z" fill="#ff9d18"/></g>
+<text x="435" y="229" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-style="italic" font-weight="900" letter-spacing="4" fill="#fff">COLOR</text>
+</svg>
+<p class="services">سیلر و کیلر، پلی‌استر و پلی‌یورتان | MDF خام | انواع درب‌های گردویی، زیتونی، ملچ و غیره</p>
+<p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
 '<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span>'+(description?'<span class="invoice-description">توضیحات سفارش: '+escapeHtml(description)+'</span>':'')+'</div>'+
 '<table class="paper-table"><colgroup><col style="width:6%"><col style="width:34%"><col style="width:14%"><col style="width:20%"><col style="width:26%"></colgroup><thead><tr><th>ردیف</th><th>شرح / رنگ</th><th>متراژ کل</th><th>قیمت (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
 '<div class="paper-bottom"><span class="words">جمع قبل از تخفیف: '+fa(money(Math.round(((Number.isFinite(Number(o.grossTotal))?Number(o.grossTotal):(Number(o.total)||0)+(Number(o.discountRial)||0)/10))*10)))+' ریال<br>تخفیف: '+fa(money(Number(o.discountRial)||0))+' ریال<br>مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+fa(money(totalRial))+' ریال</span></div><div class="paper-footer"></div>';
@@ -1163,4 +1178,33 @@ if ('serviceWorker' in navigator) {
  #invoiceContent table,#invoiceContent thead,#invoiceContent tbody,#invoiceContent tr{break-inside:avoid!important;page-break-inside:avoid!important}
 }
 
+
+/* JAHANTAB COLOR premium invoice identity */
+#invoiceContent{border:2px solid #17365d!important;border-radius:12px!important;padding:20px 18px 16px!important;box-shadow:0 8px 24px #0b2b4b12!important}
+#invoiceContent .paper-head{margin:-20px -18px 12px!important;padding:13px 12px 11px!important;background:linear-gradient(120deg,#082746,#124b7d 62%,#0a2b4d)!important;border-bottom:4px solid #d6a64c!important;border-radius:10px 10px 0 0!important;text-align:center}
+#invoiceContent .jahantab-logo{display:block;width:min(100%,430px);height:auto;max-height:150px;margin:0 auto 4px}
+#invoiceContent .paper-head .services{font-size:14px!important;line-height:1.9!important;font-weight:800!important;color:#fff!important;margin:2px auto 0!important;max-width:95%}
+#invoiceContent .paper-head .workline{font-size:15px!important;color:#f4d38c!important;margin-top:3px!important}
+#invoiceContent .paper-meta{font-size:15px!important;line-height:1.8!important;padding:12px 8px 14px!important;gap:9px 18px!important;border-bottom:2px dotted #b38a43!important;background:#f1f6fb!important;color:#12395e!important}
+#invoiceContent .paper-table{font-size:14px!important;border:2px solid #17365d!important}
+#invoiceContent .paper-table thead th{font-size:15px!important;height:14mm!important;padding:5px!important;background:#dcebf7!important;color:#10385e!important;border-color:#17365d!important}
+#invoiceContent .paper-table tbody td{font-size:14px!important;height:11mm!important;padding:5px!important;color:#152c45!important;border-color:#8aa4bb!important}
+#invoiceContent .paper-table tbody tr:nth-child(even) td{background:#f2f7fb!important}
+#invoiceContent .paper-bottom{font-size:14px!important;line-height:1.9!important;min-height:18mm!important;padding:9px 10px!important;background:#e8f1f8!important;border-color:#17365d!important;color:#12395e!important}
+#invoiceContent .paper-bottom .grand{font-size:16px!important;background:#d3e5f3!important;border-right:2px solid #c49a4c!important}
+#invoiceContent .paper-footer{font-size:11px!important;color:#315b7d!important}
+@media print{
+ @page{size:A4 portrait;margin:5mm}
+ #invoiceContent{padding:3mm!important;border-radius:0!important;box-shadow:none!important}
+ #invoiceContent .paper-head{margin:-3mm -3mm 3mm!important;padding:5px 8px 5px!important;border-radius:0!important}
+ #invoiceContent .jahantab-logo{width:230px!important;max-height:78px!important;margin:0 auto 2px!important}
+ #invoiceContent .paper-head .services{font-size:10.5px!important;line-height:1.45!important;margin-top:0!important}
+ #invoiceContent .paper-head .workline{font-size:11px!important;margin-top:1px!important}
+ #invoiceContent .paper-meta{font-size:11px!important;line-height:1.4!important;padding:5px 4px 6px!important;gap:4px 10px!important;margin:0 0 5px!important}
+ #invoiceContent .paper-table thead th{font-size:11.5px!important;height:9mm!important;padding:2px!important}
+ #invoiceContent .paper-table tbody td{font-size:10.5px!important;height:8mm!important;padding:2px 3px!important}
+ #invoiceContent .paper-bottom{font-size:10.5px!important;line-height:1.5!important;min-height:12mm!important;padding:4px 6px!important}
+ #invoiceContent .paper-bottom .grand{font-size:12px!important}
+ #invoiceContent .paper-footer{font-size:9px!important}
+}
 </style>
