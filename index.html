@@ -861,6 +861,7 @@ openInvoice(saved.id);
 function openInvoice(id){
 const o=orders.find(o=>o.id===id);if(!o)return;
 const items=Array.isArray(o.items)?o.items:[];
+const totalArea=items.reduce((sum,m)=>sum+(Number(m.area)||((Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000)),0);
 const fa=v=>String(v??'').replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const rows=Array.from({length:16},(_,i)=>{
  const m=items[i],n=fa(i+1);
@@ -870,7 +871,7 @@ const rows=Array.from({length:16},(_,i)=>{
  const desc=(m.color||'')+(m.l&&m.w?' — '+fmt(m.l)+' × '+fmt(m.w):'')+((Number(m.qty)||1)>1?' — تعداد '+fmt(m.qty):'');
  const digits=fa(money(line)).split('');
  const chunks=Array.from({length:5},(_,k)=>'<span>'+escapeHtml(digits[k]||'')+'</span>').join('');
- return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(desc)+'</td><td>'+fmt(area)+'</td><td>'+money(Math.round(price*10))+'</td><td class="amount-cell"><div class="amount-grid">'+chunks+'</div></td></tr>';
+ return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(desc)+'</td><td>'+(i===0?fmt(totalArea):'')+'</td><td>'+money(Math.round(price*10))+'</td><td class="amount-cell"><div class="amount-grid">'+chunks+'</div></td></tr>';
 }).join('');
 const totalRial=Math.round((Number(o.total)||0)*10);
 const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
@@ -879,7 +880,7 @@ const address=profile.address||'خوراسگان — نرسیده به باشگ�
 document.getElementById('invoiceContent').innerHTML=
 '<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p>'+escapeHtml(address)+'</p><p class="workline">کارگاه ۳۵۲۱۳۱۳۱ &nbsp;&nbsp; همراه '+escapeHtml(businessPhone)+'</p></div>'+
 '<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تلفن: ................................</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span></div>'+
-'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:43%"><col style="width:14%"><col style="width:12%"><col style="width:25%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ</th><th>فی</th><th>مبلغ کل ریال</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:43%"><col style="width:14%"><col style="width:12%"><col style="width:25%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ کل</th><th>فی</th><th>مبلغ کل ریال</th></tr></thead><tbody>'+rows+'</tbody></table>'+
 '<div class="paper-bottom"><span class="words">مبلغ به حروف: ........................................................</span><span class="grand">جمع کل: '+money(totalRial)+' ریال</span></div><div class="paper-footer"></div>';
 document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
 document.getElementById('invoice').classList.add('active');
