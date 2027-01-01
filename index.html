@@ -359,6 +359,9 @@ th{color:#8acbff;background:#172d47}
 <button class="primary" onclick="loadSavedMeasurements()">وارد کردن اندازه‌های برگه قبلی</button>
 <div id="presetStatus" class="status" hidden></div>
 
+<button class="primary" onclick="loadGharibiMeasurements()">بارگذاری اندازه‌های غریبی</button>
+<div id="gharibiLoadStatus" class="status" hidden></div>
+
 <h2>بررسی و اصلاح اندازه‌ها</h2>
 
 <label>انتخاب رنگ</label>
@@ -700,6 +703,27 @@ s.textContent='اندازه‌ها وارد شدند. ردیف ۱۳ ستون چ�
 s.className='status warn';
 }
 
+function loadGharibiMeasurements(){
+document.getElementById('customer').value='غریبی';
+document.getElementById('description').value='ثبت اندازه‌ها — بدون صدور فاکتور';
+current=[
+{l:240,w:260,qty:1},
+{l:10,w:228,qty:1},
+{l:76,w:228,qty:1},
+{l:76,w:245,qty:1},
+{l:60,w:262,qty:1},
+{l:64,w:92,qty:1},
+{l:62,w:170,qty:1},
+{l:293,w:66,qty:1},
+{l:100,w:262,qty:1},
+{l:12,w:40,qty:2},
+{l:90,w:255,qty:1}
+].map(m=>({...m,color:'',price:0,area:m.l*m.w*m.qty/10000}));
+renderMeasurements();
+const s=document.getElementById('gharibiLoadStatus');
+s.hidden=false;s.className='status success';
+s.textContent='۱۱ ردیف اندازه برای مشتری غریبی بارگذاری شد. برای نگهداری در دستگاه، رنگ را انتخاب کن و از دکمه ذخیره اندازه‌ها استفاده کن؛ فاکتور صادر نمی‌شود.';
+}
 function addBlankMeasurement(){
 current.push({color:'',price:0,l:0,w:0,qty:1,area:0});
 renderMeasurements();
