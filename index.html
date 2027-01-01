@@ -1234,10 +1234,14 @@ function renderCRM(){
   const count=document.getElementById('crmCustomerCount');if(count)count.textContent=money(names.length);
   const msgCount=document.getElementById('crmMessageCount');if(msgCount)msgCount.textContent=money(crmMessages.length);
   const members=document.getElementById('crmMemberList');
-  if(members)members.innerHTML=names.length?names.map(n=>{const c=crmContacts.find(x=>x.name===n);return '<div class="recent-row"><span class="recent-avatar">'+escapeHtml(n.slice(0,1))+'</span><span class="recent-info"><b>'+escapeHtml(n)+'</b><small>'+escapeHtml(c&&c.phone?c.phone:'مشتری ثبت‌شده از سفارش‌ها')+'</small></span><button class="warn" onclick="removeCrmMember(\''+escapeHtml(n).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,'\\\\\\\\\\\'')+'\')">حذف از باشگاه</button></div>';}).join(''):'<p class="empty-state">هنوز عضوی در باشگاه ثبت نشده است.</p>';
+  if(members)members.innerHTML=names.length?names.map((n,i)=>{const c=crmContacts.find(x=>x.name===n);return '<div class="recent-row"><span class="recent-avatar">'+escapeHtml(n.slice(0,1))+'</span><span class="recent-info"><b>'+escapeHtml(n)+'</b><small>'+escapeHtml(c&&c.phone?c.phone:'مشتری ثبت‌شده از سفارش‌ها')+'</small></span><button class="warn" onclick="removeCrmMemberAt('+i+')">حذف از باشگاه</button></div>';}).join(''):'<p class="empty-state">هنوز عضوی در باشگاه ثبت نشده است.</p>';
   const history=document.getElementById('crmMessageHistory');
   if(history)history.innerHTML=crmMessages.length?crmMessages.slice(0,30).map(m=>'<div class="item"><b>'+escapeHtml(m.name||'پیام عمومی')+'</b><br><span class="small">'+escapeHtml(m.typeLabel)+' · '+escapeHtml(m.date)+'</span><p style="white-space:pre-wrap;line-height:2">'+escapeHtml(m.text)+'</p><div class="actions"><button onclick="copySavedCrmMessage('+Number(m.id)+')">کپی دوباره</button><button class="warn" onclick="deleteCrmMessage('+Number(m.id)+')">حذف پیام</button></div></div>').join(''):'<p class="empty-state">هنوز پیامی ثبت نشده است.</p>';
   if(selector)generateCrmMessage();
+}
+function removeCrmMemberAt(index){
+  const names=[...new Set([...orders.map(o=>String(o.name||'').trim()),...crmContacts.map(c=>String(c.name||'').trim())].filter(Boolean))].filter(n=>!crmExcluded.includes(n));
+  if(names[index])removeCrmMember(names[index]);
 }
 function removeCrmMember(name){
   if(!confirm('این مشتری از باشگاه مشتریان حذف شود؟ فاکتورها و سوابق حسابداری محفوظ می‌مانند.'))return;
