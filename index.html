@@ -935,18 +935,22 @@ const items=Array.isArray(o.items)?o.items:[];
 const totalArea=items.reduce((sum,m)=>sum+(Number(m.area)||((Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000)),0);
 const totalRial=Math.round((Number(o.total)||0)*10);
 const fa=v=>String(v??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-const rows=Array.from({length:16},(_,i)=>{
- const n=fa(i+1);
- if(i>0)return '<tr><td>'+n+'</td><td class="desc"></td><td></td><td></td><td></td></tr>';
- const colorsText=[...new Set(items.map(m=>m.color||'').filter(Boolean))].join('، ')||'سفارش';
- return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(colorsText)+'</td><td>'+fmt(totalArea)+'</td><td></td><td class="amount-cell">'+fa(money(totalRial))+'</td></tr>';
+const groupedRows=Object.entries(o.grouped||{}).map(([name,g])=>({name,area:Number(g.area)||0,price:Number(g.price)||0}));
+const invoiceRows=groupedRows.length?groupedRows:[{name:(items.map(m=>m.color).filter(Boolean).join('، ')||'سفارش'),area:totalArea,price:0}];
+const rows=Array.from({length:Math.max(16,invoiceRows.length)},(_,i)=>{
+ const n=fa(i+1),g=invoiceRows[i];
+ if(!g)return '<tr><td>'+n+'</td><td class="desc"></td><td></td><td></td><td></td></tr>';
+ const feeRial=Math.round(g.price*10);
+ const amountRial=Math.round(g.area*g.price*10);
+ return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(g.name)+'</td><td>'+fmt(g.area)+'</td><td>'+fa(money(feeRial))+'</td><td class="amount-cell">'+fa(money(amountRial))+'</td></tr>';
 }).join('');
 const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
+const description=String(o.description||'').trim();
 document.getElementById('invoiceContent').innerHTML=
 '<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
-'<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span></div>'+
-'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:40%"><col style="width:14%"><col style="width:12%"><col style="width:28%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ کل</th><th>فی (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+'<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span>'+(description?'<span class="invoice-description">توضیحات سفارش: '+escapeHtml(description)+'</span>':'')+'</div>'+
+'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:34%"><col style="width:14%"><col style="width:20%"><col style="width:26%"></colgroup><thead><tr><th>ردیف</th><th>شرح / رنگ</th><th>متراژ کل</th><th>فی (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead><tbody>'+rows+'</tbody></table>'+
 '<div class="paper-bottom"><span class="words">مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+fa(money(totalRial))+' ریال</span></div><div class="paper-footer"></div>';
 document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
 document.getElementById('invoice').classList.add('active');
@@ -1082,3 +1086,5 @@ if ('serviceWorker' in navigator) {
 </html>
 
 <style>#invoiceContent .paper-table .amount-cell{font-weight:900;font-size:13px;direction:ltr;text-align:center;white-space:nowrap}#invoiceContent .paper-bottom .grand{white-space:nowrap}</style>
+
+<style>#invoiceContent .invoice-description{grid-column:1/-1;font-weight:700;white-space:normal;overflow-wrap:anywhere}#invoiceContent .paper-table .amount-cell{font-weight:900;font-size:13px;direction:ltr;text-align:center;white-space:nowrap}</style>
