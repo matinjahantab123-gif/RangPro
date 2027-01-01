@@ -305,6 +305,7 @@ th{color:#8acbff;background:#172d47}
 <button onclick="show('history',this)">سوابق</button>
 <button onclick="show('settings',this)">تنظیمات</button>
 <button onclick="show('accounting',this)">حسابداری</button>
+<button onclick="show('crm',this)">باشگاه مشتریان</button>
 </nav>
 
 <section id="home" class="panel active">
@@ -472,6 +473,30 @@ th{color:#8acbff;background:#172d47}
 <div id="paymentHistory"></div>
 </section>
 
+<section id="crm" class="panel">
+<h2>باشگاه مشتریان جهان‌تاب</h2>
+<p class="small">ثبت شماره تماس مشتریان، ساخت پیام حرفه‌ای متناسب با سفارش و نگهداری تاریخچه پیام‌ها. ارسال پیامک واقعی پس از اتصال پنل پیامکی فعال می‌شود.</p>
+<div class="stats-grid">
+<div class="stat"><span class="stat-label">مشتریان ثبت‌شده</span><strong id="crmCustomerCount">۰</strong></div>
+<div class="stat"><span class="stat-label">پیام‌های آماده‌شده</span><strong id="crmMessageCount">۰</strong></div>
+</div>
+<h2>ثبت اطلاعات تماس مشتری</h2>
+<div class="profile-grid">
+<label>نام مشتری<input id="crmContactName" maxlength="100" list="crmCustomerNames" placeholder="نام مطابق فاکتور"></label>
+<datalist id="crmCustomerNames"></datalist>
+<label>شماره همراه<input id="crmContactPhone" inputmode="tel" maxlength="20" placeholder="09xxxxxxxxx"></label>
+</div>
+<div class="actions"><button class="primary" onclick="saveCrmContact()">ذخیره اطلاعات مشتری</button></div>
+<h2>ساخت پیام اختصاصی</h2>
+<label>انتخاب مشتری<select id="crmMessageCustomer" onchange="generateCrmMessage()"><option value="">انتخاب مشتری</option></select></label>
+<label>نوع پیام<select id="crmMessageType" onchange="generateCrmMessage()"><option value="thanks">تشکر پس از سفارش</option><option value="followup">پیگیری رضایت مشتری</option><option value="payment">یادآوری محترمانه تسویه</option><option value="welcome">خوشامدگویی و معرفی جهان‌تاب</option></select></label>
+<label>متن پیام (قابل ویرایش)<textarea id="crmMessageText" rows="8" style="width:100%;padding:13px;margin:8px 0 15px;background:#091727;border:1px solid #304967;border-radius:10px;color:#f1f7ff;font:14px Tahoma;line-height:2"></textarea></label>
+<div id="crmMessageStatus" class="status" hidden></div>
+<div class="actions"><button class="primary" onclick="copyCrmMessage()">کپی متن پیام</button><button onclick="saveCrmMessage()">ثبت در تاریخچه پیام‌ها</button></div>
+<h2>تاریخچه پیام‌های آماده‌شده</h2>
+<div id="crmMessageHistory" class="recent-list"></div>
+</section>
+
 </main>
 
 
@@ -585,11 +610,13 @@ window.addEventListener('DOMContentLoaded',()=>{
   setTimeout(showRangProLogin,1800);
 });
 
-const RP_VERSION='1.2.0';
+const RP_VERSION='1.3.0';
 function rpReadJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value===null?fallback:value;}catch(error){console.warn('RangPro: unreadable saved data',key,error);return fallback;}}
 let colors=rpReadJSON('colors',[]);
 let orders=rpReadJSON('orders',[]);
 let payments=rpReadJSON('rangpro_payments',[]);
+let crmContacts=rpReadJSON('rangpro_contacts',[]);
+let crmMessages=rpReadJSON('rangpro_messages',[]);
 let newspaperPricePerKg=Number(rpReadJSON('newspaperPricePerKg',0))||0;
 let profile=rpReadJSON('rangpro_business_profile',{name:'',phone:'',address:'',card:'',accountHolder:''});
 let current=[];
@@ -623,6 +650,7 @@ if(id==='colors')renderColors();
 if(id==='order')renderSelect();
 if(id==='home')dashboard();
 if(id==='accounting')renderAccounting();
+if(id==='crm')renderCRM();
 }
 
 function addColor(){
@@ -1127,7 +1155,7 @@ const version=document.getElementById('rpVersionLabel');if(version)version.textC
 
 function createAutomaticLocalBackup(){
   try{
-    const snapshot={app:'RangPro',schemaVersion:2,createdAt:new Date().toISOString(),colors,orders,payments,profile};
+    const snapshot={app:'RangPro',schemaVersion:3,createdAt:new Date().toISOString(),colors,orders,payments,profile,crmContacts,crmMessages};
     localStorage.setItem('rangpro_auto_backup',JSON.stringify(snapshot));
     localStorage.setItem('rangpro_auto_backup_at',snapshot.createdAt);
     const status=document.getElementById('backupStatus');
@@ -1141,10 +1169,10 @@ function restoreAutomaticLocalBackup(){
     const data=JSON.parse(raw);
     if(data.app!=='RangPro'||!Array.isArray(data.orders)||!Array.isArray(data.colors))throw new Error('ساختار نسخه بازیابی معتبر نیست.');
     if(!confirm('اطلاعات فعلی با نقطه بازیابی خودکار این دستگاه جایگزین شود؟'))return;
-    colors=data.colors;orders=data.orders;payments=Array.isArray(data.payments)?data.payments:[];
+    colors=data.colors;orders=data.orders;payments=Array.isArray(data.payments)?data.payments:[];crmContacts=Array.isArray(data.crmContacts)?data.crmContacts:[];crmMessages=Array.isArray(data.crmMessages)?data.crmMessages:[];
     profile=data.profile&&typeof data.profile==='object'?data.profile:{name:'',phone:'',address:'',card:'',accountHolder:''};
     localStorage.setItem('colors',JSON.stringify(colors));localStorage.setItem('orders',JSON.stringify(orders));
-    localStorage.setItem('rangpro_payments',JSON.stringify(payments));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
+    localStorage.setItem('rangpro_payments',JSON.stringify(payments));localStorage.setItem('rangpro_contacts',JSON.stringify(crmContacts));localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));localStorage.setItem('rangpro_business_profile',JSON.stringify(profile));
     loadBusinessProfile();renderColors();renderSelect();renderHistory();dashboard();renderAccounting();
     backupStatus('نقطه بازیابی خودکار با موفقیت برگردانده شد.');
   }catch(error){backupStatus('بازیابی خودکار ناموفق بود: '+error.message,true);}
@@ -1190,9 +1218,69 @@ function renderAccounting(){
   el('paymentHistory').innerHTML=payments.length?payments.map(p=>'<div class="item"><b>'+escapeHtml(p.name)+'</b><br><span class="small">'+escapeHtml(p.date||'')+' · '+escapeHtml(p.note||'بدون توضیح')+'</span><br><b>'+money(p.amount)+' ریال</b><div class="actions"><button class="warn" onclick="deleteCustomerPayment('+Number(p.id)+')">حذف دریافت</button></div></div>').join(''):'<p class="small">هنوز دریافتی ثبت نشده است.</p>';
 }
 
+
+function renderCRM(){
+  const names=[...new Set([...orders.map(o=>String(o.name||'').trim()),...crmContacts.map(c=>String(c.name||'').trim())].filter(Boolean))];
+  const options=names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');
+  const nameList=document.getElementById('crmCustomerNames');
+  const selector=document.getElementById('crmMessageCustomer');
+  if(nameList)nameList.innerHTML=names.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');
+  if(selector){const old=selector.value;selector.innerHTML='<option value="">انتخاب مشتری</option>'+options;if(names.includes(old))selector.value=old;}
+  const count=document.getElementById('crmCustomerCount');if(count)count.textContent=money(names.length);
+  const msgCount=document.getElementById('crmMessageCount');if(msgCount)msgCount.textContent=money(crmMessages.length);
+  const history=document.getElementById('crmMessageHistory');
+  if(history)history.innerHTML=crmMessages.length?crmMessages.slice(0,30).map(m=>'<div class="item"><b>'+escapeHtml(m.name)+'</b><br><span class="small">'+escapeHtml(m.typeLabel)+' · '+escapeHtml(m.date)+'</span><p style="white-space:pre-wrap;line-height:2">'+escapeHtml(m.text)+'</p><button onclick="copySavedCrmMessage('+Number(m.id)+')">کپی دوباره</button></div>').join(''):'<p class="empty-state">هنوز پیامی ثبت نشده است.</p>';
+  if(selector&&selector.value)generateCrmMessage();
+}
+function saveCrmContact(){
+  const name=document.getElementById('crmContactName').value.trim();
+  const phone=digits(document.getElementById('crmContactPhone').value).replace(/[\s-]/g,'');
+  if(!name)return alert('نام مشتری را وارد کن.');
+  if(!/^09\d{9}$/.test(phone))return alert('شماره همراه باید با 09 شروع شود و ۱۱ رقم باشد.');
+  const old=crmContacts.find(c=>c.name===name);
+  if(old)old.phone=phone;else crmContacts.push({name,phone,createdAt:new Date().toISOString()});
+  localStorage.setItem('rangpro_contacts',JSON.stringify(crmContacts));
+  createAutomaticLocalBackup();renderCRM();
+  document.getElementById('crmContactName').value='';document.getElementById('crmContactPhone').value='';
+  const status=document.getElementById('crmMessageStatus');status.hidden=false;status.textContent='اطلاعات تماس مشتری ذخیره شد.';
+}
+function generateCrmMessage(){
+  const name=document.getElementById('crmMessageCustomer').value;
+  const type=document.getElementById('crmMessageType').value;
+  const messages={
+    thanks:'جناب/سرکار '+name+' گرامی\n\nاز اعتماد ارزشمند شما به مجموعه جهان‌تاب سپاسگزاریم. انتخاب شما برای ما صرفاً ثبت یک سفارش نیست؛ بلکه فرصتی است برای نشان دادن تعهد ما به کیفیت، دقت و خوش‌قولی.\n\nامیدواریم نتیجه خدمات ارائه‌شده، رضایت کامل شما را به همراه داشته باشد. مجموعه جهان‌تاب همواره برای حفظ اعتماد شما و ارائه تجربه‌ای بهتر در کنار شماست.\n\nبا احترام\nمجموعه جهان‌تاب',
+    followup:'جناب/سرکار '+name+' گرامی\n\nاز اینکه مجموعه جهان‌تاب را برای انجام سفارش خود انتخاب کردید سپاسگزاریم. مایلیم مطمئن شویم نتیجه کار مطابق انتظار شما بوده است.\n\nاگر پیشنهاد، نکته یا موردی برای بهبود کیفیت خدمات ما دارید، خوشحال می‌شویم با ما در میان بگذارید. رضایت شما معیار مهمی برای ارزیابی و ارتقای کار ماست.\n\nبا احترام\nمجموعه جهان‌تاب',
+    payment:'جناب/سرکار '+name+' گرامی\n\nبا سلام و احترام، ضمن تشکر از همکاری و اعتماد شما به مجموعه جهان‌تاب، یادآوری می‌کنیم در صورت باقی‌بودن مانده‌حساب سفارش، لطفاً در فرصت مناسب جهت هماهنگی و تسویه با ما در ارتباط باشید.\n\nدر صورت انجام پرداخت، خواهشمندیم این پیام را نادیده بگیرید.\n\nبا سپاس\nواحد حسابداری جهان‌تاب',
+    welcome:'جناب/سرکار '+name+' گرامی\n\nبه جمع مشتریان مجموعه جهان‌تاب خوش آمدید. ما با تکیه بر دقت در اجرا، کیفیت مواد و توجه به جزئیات تلاش می‌کنیم تجربه‌ای مطمئن و رضایت‌بخش برای شما فراهم کنیم.\n\nبرای دریافت راهنمایی، پیگیری سفارش یا آشنایی با خدمات ما، در هر زمان می‌توانید با مجموعه در ارتباط باشید.\n\nبا احترام\nمجموعه جهان‌تاب'
+  };
+  const field=document.getElementById('crmMessageText');
+  if(field)field.value=name?(messages[type]||messages.thanks):'ابتدا مشتری را انتخاب کنید.';
+}
+async function copyCrmMessage(){
+  const text=document.getElementById('crmMessageText').value.trim();
+  if(!text||text==='ابتدا مشتری را انتخاب کنید.')return alert('ابتدا مشتری را انتخاب کن و متن پیام را بررسی کن.');
+  try{await navigator.clipboard.writeText(text);const s=document.getElementById('crmMessageStatus');s.hidden=false;s.textContent='متن پیام کپی شد. می‌توانی آن را در پنل پیامکی یا پیام‌رسان قرار بدهی.';}
+  catch(e){const field=document.getElementById('crmMessageText');field.focus();field.select();alert('متن انتخاب شد؛ آن را کپی کن.');}
+}
+function saveCrmMessage(){
+  const name=document.getElementById('crmMessageCustomer').value;
+  const text=document.getElementById('crmMessageText').value.trim();
+  const type=document.getElementById('crmMessageType');
+  if(!name||!text||text==='ابتدا مشتری را انتخاب کنید.')return alert('مشتری و متن پیام را مشخص کن.');
+  const labels={thanks:'تشکر پس از سفارش',followup:'پیگیری رضایت',payment:'یادآوری تسویه',welcome:'خوشامدگویی'};
+  crmMessages.unshift({id:Date.now(),name,text,type:type.value,typeLabel:labels[type.value]||'پیام اختصاصی',date:new Date().toLocaleDateString('fa-IR'),createdAt:new Date().toISOString()});
+  localStorage.setItem('rangpro_messages',JSON.stringify(crmMessages));createAutomaticLocalBackup();renderCRM();
+  const s=document.getElementById('crmMessageStatus');s.hidden=false;s.textContent='پیام در تاریخچه ذخیره شد؛ هنوز ارسال نشده است.';
+}
+async function copySavedCrmMessage(id){
+  const m=crmMessages.find(x=>Number(x.id)===Number(id));if(!m)return;
+  try{await navigator.clipboard.writeText(m.text);alert('متن پیام کپی شد.');}
+  catch(e){alert('امکان کپی خودکار نیست؛ متن پیام را از تاریخچه انتخاب و کپی کن.');}
+}
+
 function backupStatus(message,warn=false){const el=document.getElementById('backupStatus');if(!el)return;el.hidden=false;el.textContent=message;el.className='status'+(warn?' warn':'');}
 function exportBackup(){
-const payload={app:'RangPro',schemaVersion:2,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,payments,profile};
+const payload={app:'RangPro',schemaVersion:3,appVersion:RP_VERSION,exportedAt:new Date().toISOString(),colors,orders,payments,profile,crmContacts,crmMessages};
 const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
 a.download='RangPro-backup-'+new Date().toISOString().slice(0,10)+'.json';
