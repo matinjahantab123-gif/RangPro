@@ -196,6 +196,42 @@ th{color:#8acbff;background:#172d47}
  #invoiceContent .paper-table th,#invoiceContent .paper-table td{height:35px}
 }
 
+
+/* Exact paper-style workshop invoice */
+#invoice{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+#invoice>h2,.no-print{display:none!important}
+#invoiceContent{box-sizing:border-box;width:100%;max-width:820px;margin:0 auto;background:#fff!important;color:#111!important;border:2px solid #222!important;border-radius:0!important;padding:18px 16px 14px!important;direction:rtl!important;font-family:Tahoma,Arial,sans-serif!important;box-shadow:none!important}
+#invoiceContent *{box-sizing:border-box}
+#invoiceContent .paper-head{text-align:center;color:#111!important;margin:0;padding:0 0 5px}
+#invoiceContent .paper-head h2{font-size:23px;line-height:1.45;font-weight:900;margin:0 0 3px;color:#111!important}
+#invoiceContent .paper-head p{font-size:12px;line-height:1.65;margin:0;color:#111!important;font-weight:600}
+#invoiceContent .paper-head .workline{font-size:13px;font-weight:800;margin-top:3px}
+#invoiceContent .paper-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;padding:8px 4px 11px;margin:2px 0 8px;border-bottom:2px dotted #222;font-size:12px;font-weight:700}
+#invoiceContent .paper-meta span{white-space:nowrap;text-align:right}
+#invoiceContent .paper-table{width:100%;border:2px solid #222!important;border-collapse:collapse;table-layout:fixed;margin:0!important;direction:rtl;font-size:12px}
+#invoiceContent .paper-table th,#invoiceContent .paper-table td{border:1.5px solid #222!important;background:#fff!important;color:#111!important;padding:2px 4px;text-align:center;vertical-align:middle}
+#invoiceContent .paper-table thead th{height:13mm;font-size:13px;font-weight:900}
+#invoiceContent .paper-table tbody td{height:10.7mm;font-size:11px}
+#invoiceContent .paper-table .desc{text-align:right;padding-right:8px}
+#invoiceContent .paper-table .amount-cell{padding:0!important}
+#invoiceContent .amount-grid{display:grid;grid-template-columns:repeat(5,1fr);height:100%;min-height:10.7mm;direction:ltr}
+#invoiceContent .amount-grid span{display:flex;align-items:center;justify-content:center;border-left:1px dotted #777;min-width:0;font-size:10px}
+#invoiceContent .amount-grid span:last-child{border-left:0}
+#invoiceContent .paper-bottom{display:grid;grid-template-columns:1fr 30%;align-items:center;min-height:13mm;border:2px solid #222;border-top:0;padding:5px 8px;font-size:12px;font-weight:900}
+#invoiceContent .paper-bottom .words{text-align:right}
+#invoiceContent .paper-bottom .grand{text-align:center;border-right:1px solid #222;padding:4px 2px}
+#invoiceContent .paper-footer{margin-top:7px;font-size:10px;text-align:center;color:#222}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,nav,.no-print,#invoice>h2{display:none!important}
+ main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ .panel{display:none!important}
+ #invoice{display:block!important;background:#fff!important;padding:0!important;margin:0!important;border:0!important}
+ #invoiceContent{width:100%!important;max-width:none!important;margin:0!important;padding:5mm 4mm!important;border:2px solid #222!important;box-shadow:none!important;page-break-inside:avoid}
+ #invoiceContent .paper-table tbody td{height:10.6mm}
+}
 </style>
 </head>
 <body>
@@ -777,28 +813,28 @@ openInvoice(saved.id);
 }
 
 function openInvoice(id){
-const o=orders.find(o=>o.id===id);
-if(!o)return;
+const o=orders.find(o=>o.id===id);if(!o)return;
 const items=Array.isArray(o.items)?o.items:[];
+const fa=v=>String(v??'').replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const rows=Array.from({length:16},(_,i)=>{
- const m=items[i];
- if(!m)return '<tr><td>'+(i+1).toLocaleString('fa-IR')+'</td><td></td><td></td><td></td><td></td></tr>';
+ const m=items[i],n=fa(i+1);
+ if(!m)return '<tr><td>'+n+'</td><td class="desc"></td><td></td><td></td><td class="amount-cell"><div class="amount-grid"><span></span><span></span><span></span><span></span><span></span></div></td></tr>';
  const area=Number(m.area)||((Number(m.l)||0)*(Number(m.w)||0)*(Number(m.qty)||1)/10000);
- const price=Number(m.price)||0;
- const line=area*price;
- const desc=(m.color||'')+(m.l&&m.w?' — '+fmt(m.l)+' × '+fmt(m.w)+' سانتی‌متر':'')+((Number(m.qty)||1)>1?' — تعداد '+fmt(m.qty):'');
- return '<tr><td>'+(i+1).toLocaleString('fa-IR')+'</td><td class="desc">'+escapeHtml(desc)+'</td><td>'+fmt(area)+'</td><td>'+money(price*10)+'</td><td>'+money(line*10)+'</td></tr>';
+ const price=Number(m.price)||0,line=Math.round(area*price*10);
+ const desc=(m.color||'')+(m.l&&m.w?' — '+fmt(m.l)+' × '+fmt(m.w):'')+((Number(m.qty)||1)>1?' — تعداد '+fmt(m.qty):'');
+ const digits=fa(money(line)).split('');
+ const chunks=Array.from({length:5},(_,k)=>'<span>'+escapeHtml(digits[k]||'')+'</span>').join('');
+ return '<tr><td>'+n+'</td><td class="desc">'+escapeHtml(desc)+'</td><td>'+fmt(area)+'</td><td>'+money(Math.round(price*10))+'</td><td class="amount-cell"><div class="amount-grid">'+chunks+'</div></td></tr>';
 }).join('');
 const totalRial=Math.round((Number(o.total)||0)*10);
-const profileName=profile.name||'رنگ‌کاری رضا جهانتاب';
-const phone=profile.phone||'';
-const address=profile.address||'';
+const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
+const businessPhone=profile.phone||'۰۹۱۳ ۱۶۶ ۴۳ ۹۴';
+const address=profile.address||'خوراسگان — نرسیده به باشگاه خوراسکان — روبروی ایران خودرو — کوی فروردین';
 document.getElementById('invoiceContent').innerHTML=
-'<div class="paper-head"><h2>« '+escapeHtml(profileName)+' »</h2><p class="sub">سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p class="sub">'+escapeHtml(address||'خوراسگان — روبروی ایران خودرو — کوی فروردین')+'</p><p class="sub">کارگاه: ۳۵۲۱۳۱۳۱ — همراه: '+escapeHtml(phone)+'</p></div>'+
-'<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(String(o.id))+'</span><span>تلفن: '+escapeHtml(phone)+'</span><span>مشتری: '+escapeHtml(o.name||'')+'</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span></div>'+
-'<table class="paper-table"><thead><tr><th class="num">ردیف</th><th class="desc">شرح</th><th class="meter">متراژ</th><th class="unit">فی</th><th class="amount">مبلغ کل ریال</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-'<div class="paper-bottom"><span class="words">مبلغ به حروف: ........................................................</span><span class="grand">جمع کل: '+money(totalRial)+' ریال</span></div>'+
-'<div class="paper-footer">شماره کارت: '+escapeHtml(profile.card||'')+(profile.accountHolder?' — به نام: '+escapeHtml(profile.accountHolder):'')+'</div>';
+'<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p>'+escapeHtml(address)+'</p><p class="workline">کارگاه ۳۵۲۱۳۱۳۱ &nbsp;&nbsp; همراه '+escapeHtml(businessPhone)+'</p></div>'+
+'<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تلفن: ................................</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span></div>'+
+'<table class="paper-table"><colgroup><col style="width:6%"><col style="width:43%"><col style="width:14%"><col style="width:12%"><col style="width:25%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ</th><th>فی</th><th>مبلغ کل ریال</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+'<div class="paper-bottom"><span class="words">مبلغ به حروف: ........................................................</span><span class="grand">جمع کل: '+money(totalRial)+' ریال</span></div><div class="paper-footer"></div>';
 document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
 document.getElementById('invoice').classList.add('active');
 }
