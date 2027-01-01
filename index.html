@@ -948,7 +948,7 @@ const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
 const address=profile.address||'خوراسگان — نرسیده به باشگاه خوراسکان — روبروی ایران خودرو — کوی فروردین';
 document.getElementById('invoiceContent').innerHTML=
-'<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p>'+escapeHtml(address)+'</p><p class="workline">شماره همراه: '+businessPhone</p></div>'+
+'<div class="paper-head"><h2>« '+escapeHtml(businessName)+' »</h2><p>سیلر و کیلر و پلی استر انواع دربهای گردویی، زیتون، ملچ و غیره</p><p>'+escapeHtml(address)+'</p><p class="workline">شماره همراه: '+businessPhone+'</p></div>'+
 '<div class="paper-meta"><span>صورت‌حساب: '+escapeHtml(fa(o.id))+'</span><span>تلفن: ................................</span><span>تاریخ: '+escapeHtml(o.date||'')+'</span><span>نام مشتری: '+escapeHtml(o.name||'')+'</span></div>'+
 '<table class="paper-table"><colgroup><col style="width:6%"><col style="width:43%"><col style="width:14%"><col style="width:12%"><col style="width:25%"></colgroup><thead><tr><th>ردیف</th><th>شرح</th><th>متراژ کل</th><th>فی</th><th>مبلغ کل ریال</th></tr></thead><tbody>'+rows+'</tbody></table>'+
 '<div class="paper-bottom"><span class="words">مبلغ به حروف: '+escapeHtml(amountInPersianWords(totalRial))+' ریال</span><span class="grand">جمع کل: '+money(totalRial)+' ریال</span></div><div class="paper-footer"></div>';
