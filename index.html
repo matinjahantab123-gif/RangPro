@@ -385,7 +385,12 @@ th{color:#8acbff;background:#172d47}
 <button onclick="addBlankMeasurement()">افزودن ردیف دستی</button>
 
 <p>متراژ کل: <strong id="area">۰</strong> مترمربع</p>
-<div class="item"><label for="newspaperKg">روزنامه — مقدار به کیلوگرم</label><input id="newspaperKg" type="number" min="0" step="0.01" placeholder="مثلاً ۲٫۵"><label for="discountRial">تخفیف (ریال)</label><input id="discountRial" type="number" min="0" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div>
+<div class="item">
+<label for="newspaperKg">روزنامه — مقدار به کیلوگرم</label><input id="newspaperKg" type="number" min="0" step="0.01" placeholder="مثلاً ۲٫۵">
+<label for="glueCount">تعداد چسب</label><input id="glueCount" type="number" min="0" step="1" placeholder="مثلاً ۳">
+<label for="gluePrice">قیمت هر چسب (تومان)</label><input id="gluePrice" type="number" min="0" step="1" placeholder="مثلاً ۸۰۰۰۰">
+<label for="discountRial">تخفیف (ریال)</label><input id="discountRial" type="number" min="0" step="1" placeholder="مثلاً ۵۰۰۰۰۰">
+</div>
 <button class="primary" onclick="saveOrder()">ثبت و ذخیره سفارش</button>
 </section>
 
@@ -880,10 +885,13 @@ grouped[m.color].area+=m.area;
 
 const colorTotal=Object.values(grouped).reduce((s,g)=>s+g.area*g.price,0);
 const newspaperKg=Math.max(0,Number(document.getElementById('newspaperKg').value)||0);
+const glueCount=Math.max(0,Math.floor(Number(document.getElementById('glueCount').value)||0));
+const gluePrice=Math.max(0,Number(document.getElementById('gluePrice').value)||0);
+const glueTotal=glueCount*gluePrice;
 const discountRial=Math.max(0,Math.round(Number(document.getElementById('discountRial').value)||0));
 if(newspaperKg>0&&newspaperPricePerKg<=0)return alert('ابتدا قیمت هر کیلو روزنامه را در مدیریت رنگ ثبت کن.');
 const newspaperTotal=newspaperKg*newspaperPricePerKg;
-const grossTotal=colorTotal+newspaperTotal;
+const grossTotal=colorTotal+newspaperTotal+glueTotal;
 const totalRial=Math.max(0,Math.round(grossTotal*10)-discountRial);
 const total=totalRial/10;
 let savedId;
@@ -902,6 +910,9 @@ grouped,
 newspaperKg,
 newspaperPricePerKg,
 newspaperTotal,
+glueCount,
+gluePrice,
+glueTotal,
 discountRial,
 grossTotal,
 totalRial,
@@ -923,6 +934,9 @@ grouped,
 newspaperKg,
 newspaperPricePerKg,
 newspaperTotal,
+glueCount,
+gluePrice,
+glueTotal,
 discountRial,
 grossTotal,
 totalRial,
@@ -938,6 +952,8 @@ current=[];
 document.getElementById('customer').value='';
 document.getElementById('description').value='';
 document.getElementById('newspaperKg').value='';
+document.getElementById('glueCount').value='';
+document.getElementById('gluePrice').value='';
 document.getElementById('discountRial').value='';
 document.getElementById('sheetImage').value='';
 document.getElementById('imagePreview').hidden=true;
@@ -967,10 +983,13 @@ const invoiceRows=groupedRows.length?groupedRows:[{name:(items.map(m=>m.color).f
 const newspaperKg=Math.max(0,Number(o.newspaperKg)||0);
 const newspaperPrice=Number(o.newspaperPricePerKg)||0;
 const newspaperTotalRial=Math.round(newspaperKg*newspaperPrice*10);
+const glueCount=Math.max(0,Number(o.glueCount)||0);
+const gluePrice=Math.max(0,Number(o.gluePrice)||0);
+const glueTotalRial=Math.round(glueCount*gluePrice*10);
 const rows=invoiceRows.map((g,i)=>{
  const feeRial=Math.round(g.price*10),amountRial=Math.round(g.area*g.price*10);
  return '<tr><td>'+fa(i+1)+'</td><td class="desc">'+escapeHtml(g.name)+'</td><td>'+fmt(g.area)+' م²</td><td>'+fa(money(feeRial))+'</td><td class="amount-cell">'+fa(money(amountRial))+'</td></tr>';
-}).concat(newspaperKg>0?['<tr><td>'+fa(invoiceRows.length+1)+'</td><td class="desc">روزنامه</td><td>'+fmt(newspaperKg)+' کیلو</td><td>'+fa(money(Math.round(newspaperPrice*10)))+'</td><td class="amount-cell">'+fa(money(newspaperTotalRial))+'</td></tr>']:[]).join('');
+}).concat(newspaperKg>0?['<tr><td>'+fa(invoiceRows.length+1)+'</td><td class="desc">روزنامه</td><td>'+fmt(newspaperKg)+' کیلو</td><td>'+fa(money(Math.round(newspaperPrice*10)))+'</td><td class="amount-cell">'+fa(money(newspaperTotalRial))+'</td></tr>']:[]).concat(glueCount>0?['<tr><td>'+fa(invoiceRows.length+(newspaperKg>0?2:1))+'</td><td class="desc">چسب</td><td>'+fa(glueCount)+' عدد</td><td>'+fa(money(Math.round(gluePrice*10)))+'</td><td class="amount-cell">'+fa(money(glueTotalRial))+'</td></tr>']:[]).join('');
 const businessName=profile.name||'رنگ‌کاری رضا جهانتاب';
 const businessPhone='۰۹۱۳۱۶۶۴۳۹۴';
 const description=String(o.description||'').trim();
@@ -992,6 +1011,8 @@ current=o.items.map(m=>({...m}));
 document.getElementById('customer').value=o.name;
 document.getElementById('description').value=o.description||'';
 document.getElementById('newspaperKg').value=o.newspaperKg||'';
+document.getElementById('glueCount').value=o.glueCount||'';
+document.getElementById('gluePrice').value=o.gluePrice||'';
 document.getElementById('discountRial').value=o.discountRial||'';
 
 const ci=colors.findIndex(c=>c.name===(o.items[0]?.color||''));
